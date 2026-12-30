@@ -6,6 +6,7 @@
 **/*.iml
 **/android/.gradle/
 **/android/local.properties
+**/local.properties
 **/.flutter-plugins-dependencies
 *.cache.dill*
 **/.venv/
