@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.TireRepair
 import androidx.compose.material3.FloatingActionButton
@@ -47,6 +48,7 @@ import com.tyretrack.app.presentation.MainViewModel
 import com.tyretrack.app.presentation.MainViewModelFactory
 import com.tyretrack.app.presentation.screens.DashboardScreen
 import com.tyretrack.app.presentation.screens.MaintenanceScreen
+import com.tyretrack.app.presentation.screens.PressureHistoryScreen
 import com.tyretrack.app.presentation.screens.PressureScreen
 import com.tyretrack.app.presentation.screens.SettingsScreen
 import com.tyretrack.app.presentation.screens.TyresScreen
@@ -62,6 +64,7 @@ enum class AppDestination(val route: String, val label: String, val icon: ImageV
     Vehicles("vehicles", "Vehicles", Icons.Default.DirectionsCar),
     Tyres("tyres", "Tyres", Icons.Default.TireRepair),
     Pressure("pressure", "Pressure", Icons.Default.Speed),
+    History("history", "History", Icons.Default.ShowChart),
     Maintenance("maintenance", "Maintenance", Icons.Default.Build),
     Settings("settings", "Settings", Icons.Default.Settings)
 }
@@ -130,6 +133,9 @@ fun TyreTrackNavigation(
                         composable(AppDestination.Tyres.route) { TyresScreen(tyreService, vehicleService) }
                         composable(AppDestination.Pressure.route) {
                             PressureScreen(pressureService, vehicleService, tyreService)
+                        }
+                        composable(AppDestination.History.route) {
+                            PressureHistoryScreen(pressureService, vehicleService, tyreService)
                         }
                         composable(AppDestination.Maintenance.route) {
                             MaintenanceScreen(state.maintenance, state.vehicles)
