@@ -16,6 +16,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,6 +60,7 @@ fun LoginScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
+    var showForgotPasswordDialog by remember { mutableStateOf(false) }
 
     Box(
         Modifier
@@ -102,6 +105,19 @@ fun LoginScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                TextButton(
+                    onClick = {
+                        vm.clearResetState()
+                        showForgotPasswordDialog = true
+                    }
+                ) {
+                    Text("Forgot password?")
+                }
+            }
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = password,
@@ -121,6 +137,19 @@ fun LoginScreen(
                 },
                 modifier = Modifier.fillMaxWidth()
             )
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                TextButton(
+                    onClick = {
+                        vm.clearResetState()
+                        showForgotPasswordDialog = true
+                    }
+                ) {
+                    Text("Forgot password?")
+                }
+            }
 
             state.error?.let {
                 Spacer(Modifier.height(12.dp))
@@ -141,6 +170,19 @@ fun LoginScreen(
                 enabled = !state.isLoading,
                 modifier = Modifier.fillMaxWidth()
             )
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                TextButton(
+                    onClick = {
+                        vm.clearResetState()
+                        showForgotPasswordDialog = true
+                    }
+                ) {
+                    Text("Forgot password?")
+                }
+            }
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = onBackToRegistration) {
                 Text("Back to registration")
@@ -151,4 +193,111 @@ fun LoginScreen(
     LaunchedEffect(state.signedIn) {
         if (state.signedIn) onSignedIn()
     }
+
+    if (showForgotPasswordDialog) {
+        ForgotPasswordDialog(
+            initialEmail = email,
+            isLoading = state.isSendingReset,
+            error = state.resetError,
+            sentToEmail = state.resetEmailSentTo,
+            onSendReset = { vm.sendPasswordReset(it) },
+            onDismiss = {
+                vm.clearResetState()
+                showForgotPasswordDialog = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun ForgotPasswordDialog(
+    initialEmail: String,
+    isLoading: Boolean,
+    error: String?,
+    sentToEmail: String?,
+    onSendReset: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var resetEmail by remember(initialEmail) { mutableStateOf(initialEmail) }
+    val isSent = sentToEmail != null
+
+    AlertDialog(
+        onDismissRequest = { if (!isLoading) onDismiss() },
+        title = {
+            Text(if (isSent) "Check your email" else "Reset password")
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (isSent) {
+                    Text(
+                        "Recovery email sent to $sentToEmail.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        "Open the password recovery link in your email (check your spam or junk folder if you don't see it) and follow the instructions to set a new password, then return here to sign in.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Text(
+                        "Enter your account email address and we'll send you a password recovery link.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = resetEmail,
+                        onValueChange = { resetEmail = it },
+                        label = { Text("Email") },
+                        singleLine = true,
+                        enabled = !isLoading,
+                        isError = error != null,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (isLoading) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(24.dp),
+                                strokeWidth = 2.5.dp
+                            )
+                        }
+                    }
+                    error?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (isSent) {
+                Button(onClick = onDismiss) {
+                    Text("Done")
+                }
+            } else {
+                Button(
+                    onClick = { onSendReset(resetEmail) },
+                    enabled = !isLoading
+                ) {
+                    Text(if (isLoading) "Sending…" else "Send recovery email")
+                }
+            }
+        },
+        dismissButton = {
+            if (!isSent) {
+                TextButton(
+                    onClick = onDismiss,
+                    enabled = !isLoading
+                ) {
+                    Text("Cancel")
+                }
+            }
+        }
+    )
 }

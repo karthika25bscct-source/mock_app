@@ -14,7 +14,10 @@ import kotlinx.coroutines.launch
 data class LoginUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
-    val signedIn: Boolean = false
+    val signedIn: Boolean = false,
+    val isSendingReset: Boolean = false,
+    val resetError: String? = null,
+    val resetEmailSentTo: String? = null
 )
 
 class LoginViewModel(
@@ -51,6 +54,48 @@ class LoginViewModel(
 
     fun clearError() = _state.update { it.copy(error = null) }
 
+    fun sendPasswordReset(email: String) {
+        val trimmedEmail = email.trim()
+        if (!EMAIL_REGEX.matches(trimmedEmail)) {
+            _state.update { it.copy(resetError = "Enter a valid email address.") }
+            return
+        }
+
+        viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    isSendingReset = true,
+                    resetError = null,
+                    resetEmailSentTo = null
+                )
+            }
+            try {
+                authService.sendPasswordResetEmail(trimmedEmail)
+                _state.update {
+                    it.copy(
+                        isSendingReset = false,
+                        resetEmailSentTo = trimmedEmail
+                    )
+                }
+            } catch (exception: Exception) {
+                _state.update {
+                    it.copy(
+                        isSendingReset = false,
+                        resetError = mapResetError(exception)
+                    )
+                }
+            }
+        }
+    }
+
+    fun clearResetState() = _state.update {
+        it.copy(
+            isSendingReset = false,
+            resetError = null,
+            resetEmailSentTo = null
+        )
+    }
+
     private fun validate(email: String, password: String): String? {
         if (!EMAIL_REGEX.matches(email)) return "Enter a valid email address."
         if (password.isBlank()) return "Enter your password."
@@ -69,6 +114,19 @@ class LoginViewModel(
             "not configured" in message ->
                 "Supabase is not configured. Add the URL and publishable key."
             else -> "Could not sign in. Check your details and try again."
+        }
+    }
+
+    private fun mapResetError(exception: Exception): String {
+        val message = exception.message.orEmpty().lowercase()
+        return when {
+            "rate limit" in message || "too many requests" in message ->
+                "Too many reset requests. Please wait a moment and try again."
+            "network" in message || "connection" in message || "timeout" in message ->
+                "Check your internet connection and try again."
+            "not configured" in message ->
+                "Supabase is not configured. Add the URL and publishable key."
+            else -> "Could not send recovery email. Check your email and try again."
         }
     }
 

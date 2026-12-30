@@ -23,6 +23,7 @@ data class LoginResult(
 interface AuthService {
     suspend fun register(fullName: String, email: String, password: String): RegistrationResult
     suspend fun login(email: String, password: String): LoginResult
+    suspend fun sendPasswordResetEmail(email: String)
 }
 
 class SupabaseAuthService(
@@ -63,5 +64,12 @@ class SupabaseAuthService(
             fullName = user.userMetadata?.get("full_name")
                 ?.jsonPrimitive?.contentOrNull
         )
+    }
+
+    override suspend fun sendPasswordResetEmail(email: String) {
+        val supabase = client ?: throw IllegalStateException(
+            "Supabase is not configured. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY."
+        )
+        supabase.auth.resetPasswordForEmail(email)
     }
 }
