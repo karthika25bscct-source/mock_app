@@ -11,3 +11,6 @@ n[RSHIFT]Inspect_the_complete_[RSHIFT]Kotlin_source_code._[RSHIFT]Resolve_compl[
 [UP][UP][UP]
 [UP][UP][UP]
 perform_complete_end-t-[BACKSPACE]o-end_testing_using_a_real_[RSHIFT]Supabase_project_and_an_[RSHIFT]Adroif[BACKSPACE]d[BACKSPACE]d_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]ndroid_device._[RSHIFT]Verify_all_essential_features,_notifications,_dta[BACKSPACE][BACKSPACE]atabase_persistence_and_application_navigation._[RSHIFT]Report_actual_test_results_and_remaining_limitaions.[UP][UP][UP]
+[UP][UP][UP]
+[UP][UP][UP]
+configure_the_[RSHIFT]AN[BACKSPACE]ndroid_release_build_using_[RSHIFT]Gradle_[RSHIFT]Wrapper_and_[RSHIFT]Andoid_[RSHIFT]Studio._[RSHIFT]Build_a_signed_release_[RSHIFT]APK_using_the_configured_siging[BACKSPACE][BACKSPACE][BACKSPACE]ning_credentials._[RSHIFT]Verify_the_[RSHIFT]APk[BACKSPACE][RSHIFT]K_exists_ad_provide_its_a[BACKSPACE]exact_location._[RSHIFT]Do_not_expose_signing_passwords_ori_private_keys.[UP][UP][UP]
