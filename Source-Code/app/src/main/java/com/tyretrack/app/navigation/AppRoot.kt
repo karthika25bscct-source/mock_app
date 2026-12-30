@@ -19,6 +19,7 @@ import com.tyretrack.app.presentation.screens.SplashScreen
 import com.tyretrack.app.repositories.TyreTrackRepository
 import com.tyretrack.app.services.AuthService
 import com.tyretrack.app.services.DashboardService
+import com.tyretrack.app.services.PressureService
 import com.tyretrack.app.services.ProfileStore
 import com.tyretrack.app.services.TyreService
 import com.tyretrack.app.services.VehicleService
@@ -34,7 +35,8 @@ fun AppRoot(
     profileStore: ProfileStore,
     dashboardService: DashboardService,
     vehicleService: VehicleService,
-    tyreService: TyreService
+    tyreService: TyreService,
+    pressureService: PressureService
 ) {
     val context = LocalContext.current
     val preferences = remember { context.getSharedPreferences("tyretrack", Context.MODE_PRIVATE) }
@@ -85,7 +87,7 @@ fun AppRoot(
                 },
                 onBackToRegistration = { stage = AppStage.Registration }
             )
-            AppStage.Main -> TyreTrackNavigation(repository, supabaseConfigured, dashboardService, vehicleService, tyreService)
+            AppStage.Main -> TyreTrackNavigation(repository, supabaseConfigured, dashboardService, vehicleService, tyreService, pressureService)
         }
     }
 }

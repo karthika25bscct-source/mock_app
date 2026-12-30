@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.TireRepair
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -46,11 +47,13 @@ import com.tyretrack.app.presentation.MainViewModel
 import com.tyretrack.app.presentation.MainViewModelFactory
 import com.tyretrack.app.presentation.screens.DashboardScreen
 import com.tyretrack.app.presentation.screens.MaintenanceScreen
+import com.tyretrack.app.presentation.screens.PressureScreen
 import com.tyretrack.app.presentation.screens.SettingsScreen
 import com.tyretrack.app.presentation.screens.TyresScreen
 import com.tyretrack.app.presentation.screens.VehiclesScreen
 import com.tyretrack.app.repositories.TyreTrackRepository
 import com.tyretrack.app.services.DashboardService
+import com.tyretrack.app.services.PressureService
 import com.tyretrack.app.services.TyreService
 import com.tyretrack.app.services.VehicleService
 
@@ -58,6 +61,7 @@ enum class AppDestination(val route: String, val label: String, val icon: ImageV
     Dashboard("dashboard", "Dashboard", Icons.Default.Home),
     Vehicles("vehicles", "Vehicles", Icons.Default.DirectionsCar),
     Tyres("tyres", "Tyres", Icons.Default.TireRepair),
+    Pressure("pressure", "Pressure", Icons.Default.Speed),
     Maintenance("maintenance", "Maintenance", Icons.Default.Build),
     Settings("settings", "Settings", Icons.Default.Settings)
 }
@@ -68,7 +72,8 @@ fun TyreTrackNavigation(
     supabaseConfigured: Boolean,
     dashboardService: DashboardService,
     vehicleService: VehicleService,
-    tyreService: TyreService
+    tyreService: TyreService,
+    pressureService: PressureService
 ) {
     val vm: MainViewModel = viewModel(factory = MainViewModelFactory(repository))
     val state by vm.state.collectAsState()
@@ -123,6 +128,9 @@ fun TyreTrackNavigation(
                         }
                         composable(AppDestination.Vehicles.route) { VehiclesScreen(vehicleService) }
                         composable(AppDestination.Tyres.route) { TyresScreen(tyreService, vehicleService) }
+                        composable(AppDestination.Pressure.route) {
+                            PressureScreen(pressureService, vehicleService, tyreService)
+                        }
                         composable(AppDestination.Maintenance.route) {
                             MaintenanceScreen(state.maintenance, state.vehicles)
                         }
