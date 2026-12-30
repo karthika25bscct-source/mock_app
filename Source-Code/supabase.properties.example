@@ -1,0 +1,4 @@
+# Copy the values below into local.properties or provide them as environment variables.
+# Never put a service-role key or database password in Android configuration.
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_replace_me

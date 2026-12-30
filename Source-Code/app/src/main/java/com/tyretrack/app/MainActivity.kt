@@ -16,10 +16,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val repository = (application as TyreTrackApplication).repository
+        val supabaseService = (application as TyreTrackApplication).supabaseService
         setContent {
             TyreTrackTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    TyreTrackNavigation(repository)
+                    TyreTrackNavigation(repository, supabaseService.isConfigured)
                 }
             }
         }

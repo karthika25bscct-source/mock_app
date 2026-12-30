@@ -60,7 +60,7 @@ enum class AppDestination(val route: String, val label: String, val icon: ImageV
 }
 
 @Composable
-fun TyreTrackNavigation(repository: TyreTrackRepository) {
+fun TyreTrackNavigation(repository: TyreTrackRepository, supabaseConfigured: Boolean) {
     val vm: MainViewModel = viewModel(factory = MainViewModelFactory(repository))
     val state by vm.state.collectAsState()
     val navController = rememberNavController()
@@ -117,7 +117,9 @@ fun TyreTrackNavigation(repository: TyreTrackRepository) {
                         composable(AppDestination.Maintenance.route) {
                             MaintenanceScreen(state.maintenance, state.vehicles)
                         }
-                        composable(AppDestination.Settings.route) { SettingsScreen() }
+                        composable(AppDestination.Settings.route) {
+                            SettingsScreen(supabaseConfigured)
+                        }
                     }
                 }
             }
