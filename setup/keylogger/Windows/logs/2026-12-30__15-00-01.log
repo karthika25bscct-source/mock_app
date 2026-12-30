@@ -2,3 +2,6 @@
 [UP][UP][UP]
 [UP][UP][UP]
 [RSHIFT][RSHIFT]Test_registration_,[BACKSPACE][BACKSPACE],_login,layout,vehicle_[RSHIFT]CRUD,_tyre_[RSHIFT]CURD_[BACKSPACE],_pressure_logging_[BACKSPACE],_history,_tot[BACKSPACE][BACKSPACE][BACKSPACE]_rotation_management,_reminders,_notifications_and_reports._[RSHIFT]Verify_that_all_data_persistes_after_restarting_the_application.[UP][UP][UP]
+[UP][UP][UP]
+[UP][UP][UP]
+[RSHIFT][RSHIFT]Test_authentication,_r[BACKSPACE][RSHIFT]Row[BACKSPACE]e[BACKSPACE][RSHIFT]E[BACKSPACE][RSHIFT]W_[BACKSPACE][BACKSPACE]w_lwvwl_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]evel_[RSHIFT]Security,_user-specific_databse[BACKSPACE][BACKSPACE]ase_access,_input_validation_and_session_handling._[RSHIFT]Verify_that_one_user_cannot_read,_modify_or_delete_another_user,s[BACKSPACE][BACKSPACE]'s_information._[RSHIFT]Ensure_o_private_credentials_are_expsed.[LEFT][LEFT][LEFT][LEFT]o[UP][UP][UP]
