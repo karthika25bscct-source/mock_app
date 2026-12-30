@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.tyretrack.app.presentation.screens.OnboardingScreen
+import com.tyretrack.app.presentation.screens.LoginScreen
 import com.tyretrack.app.presentation.screens.RegistrationScreen
 import com.tyretrack.app.presentation.screens.SplashScreen
 import com.tyretrack.app.repositories.TyreTrackRepository
@@ -64,7 +65,19 @@ fun AppRoot(
                 onContinueLocal = {
                     preferences.edit().putBoolean(REGISTRATION_COMPLETE, true).apply()
                     stage = AppStage.Main
+                },
+                onSignIn = {
+                    stage = AppStage.Login
                 }
+            )
+            AppStage.Login -> LoginScreen(
+                authService = authService,
+                profileStore = profileStore,
+                onSignedIn = {
+                    preferences.edit().putBoolean(REGISTRATION_COMPLETE, true).apply()
+                    stage = AppStage.Main
+                },
+                onBackToRegistration = { stage = AppStage.Registration }
             )
             AppStage.Main -> TyreTrackNavigation(repository, supabaseConfigured)
         }
@@ -75,5 +88,6 @@ private enum class AppStage {
     Splash,
     Onboarding,
     Registration,
+    Login,
     Main
 }

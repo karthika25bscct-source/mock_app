@@ -46,7 +46,8 @@ fun RegistrationScreen(
     authService: AuthService,
     profileStore: ProfileStore,
     onComplete: () -> Unit,
-    onContinueLocal: () -> Unit
+    onContinueLocal: () -> Unit,
+    onSignIn: () -> Unit
 ) {
     val vm: RegistrationViewModel = viewModel(
         factory = RegistrationViewModelFactory(authService, profileStore)
@@ -167,6 +168,9 @@ fun RegistrationScreen(
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = onContinueLocal) {
                     Text("Continue locally")
+                }
+                TextButton(onClick = onSignIn) {
+                    Text("Already have an account? Sign in")
                 }
             }
         }

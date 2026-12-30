@@ -43,6 +43,17 @@ class ProfileStore(context: Context) {
         )
     }
 
+    fun updateSession(email: String, userId: String, fullName: String?) {
+        val existing = load()
+        save(
+            fullName = fullName?.takeIf { it.isNotBlank() }
+                ?: existing?.fullName
+                ?: "TyreTrack User",
+            email = email,
+            userId = userId
+        )
+    }
+
     companion object {
         private const val KEY_FULL_NAME = "full_name"
         private const val KEY_EMAIL = "email"
