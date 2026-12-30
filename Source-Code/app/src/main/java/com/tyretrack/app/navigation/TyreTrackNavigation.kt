@@ -51,6 +51,7 @@ import com.tyretrack.app.presentation.screens.TyresScreen
 import com.tyretrack.app.presentation.screens.VehiclesScreen
 import com.tyretrack.app.repositories.TyreTrackRepository
 import com.tyretrack.app.services.DashboardService
+import com.tyretrack.app.services.VehicleService
 
 enum class AppDestination(val route: String, val label: String, val icon: ImageVector) {
     Dashboard("dashboard", "Dashboard", Icons.Default.Home),
@@ -64,7 +65,8 @@ enum class AppDestination(val route: String, val label: String, val icon: ImageV
 fun TyreTrackNavigation(
     repository: TyreTrackRepository,
     supabaseConfigured: Boolean,
-    dashboardService: DashboardService
+    dashboardService: DashboardService,
+    vehicleService: VehicleService
 ) {
     val vm: MainViewModel = viewModel(factory = MainViewModelFactory(repository))
     val state by vm.state.collectAsState()
@@ -117,7 +119,7 @@ fun TyreTrackNavigation(
                         composable(AppDestination.Dashboard.route) {
                             DashboardScreen(dashboardService)
                         }
-                        composable(AppDestination.Vehicles.route) { VehiclesScreen(state.vehicles) }
+                        composable(AppDestination.Vehicles.route) { VehiclesScreen(vehicleService) }
                         composable(AppDestination.Tyres.route) { TyresScreen(state.tyres, state.vehicles) }
                         composable(AppDestination.Maintenance.route) {
                             MaintenanceScreen(state.maintenance, state.vehicles)
