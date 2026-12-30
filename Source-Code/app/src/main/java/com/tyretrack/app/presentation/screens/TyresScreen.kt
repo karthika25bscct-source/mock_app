@@ -55,6 +55,7 @@ import com.tyretrack.app.services.SupabaseVehicle
 import com.tyretrack.app.services.TyreInput
 import com.tyretrack.app.services.TyreService
 import com.tyretrack.app.services.VehicleService
+import com.tyretrack.app.utils.TyreAgeHelper
 
 private val TYRE_POSITIONS = listOf("Front Left", "Front Right", "Rear Left", "Rear Right", "Spare")
 private val TYRE_STATUSES = listOf("active", "spare", "removed")
@@ -261,9 +262,13 @@ private fun TyreRecordCard(
         tyre.model?.takeIf { it.isNotBlank() }
     ).joinToString(" ").ifBlank { "Brand/model not set" }
 
-    val installText = tyre.installDate?.takeIf { it.isNotBlank() }?.let { "Installed $it" }
-    val replacementText = tyre.replacementInfo?.takeIf { it.isNotBlank() }?.let { "Replacement: $it" }
-    val metaLine = listOfNotNull(installText, replacementText).joinToString(" • ")
+    val ageText = TyreAgeHelper.formatAge(tyre.installDate)
+    val installText = tyre.installDate?.takeIf { it.isNotBlank() }?.let { date ->
+        if (ageText != null) "Installed $date ($ageText)" else "Installed $date"
+    }
+    val replaceDateText = tyre.replacementDate?.takeIf { it.isNotBlank() }?.let { "Replace by $it" }
+    val replacementText = tyre.replacementInfo?.takeIf { it.isNotBlank() }?.let { "Notes: $it" }
+    val metaLine = listOfNotNull(installText, replaceDateText, replacementText).joinToString(" • ")
 
     Card(
         modifier = Modifier
@@ -332,6 +337,7 @@ private fun TyreFormDialog(
     var brand by remember(initialTyre) { mutableStateOf(initialTyre?.brand.orEmpty()) }
     var model by remember(initialTyre) { mutableStateOf(initialTyre?.model.orEmpty()) }
     var installDate by remember(initialTyre) { mutableStateOf(initialTyre?.installDate.orEmpty()) }
+    var replacementDate by remember(initialTyre) { mutableStateOf(initialTyre?.replacementDate.orEmpty()) }
     var replacementInfo by remember(initialTyre) {
         mutableStateOf(initialTyre?.replacementInfo.orEmpty())
     }
@@ -440,6 +446,14 @@ private fun TyreFormDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+                    value = replacementDate,
+                    onValueChange = { replacementDate = it; validationError = null },
+                    label = { Text("Replacement Date (YYYY-MM-DD)") },
+                    singleLine = true,
+                    enabled = !isSaving,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
                     value = replacementInfo,
                     onValueChange = { replacementInfo = it },
                     label = { Text("Replacement Info") },
@@ -496,6 +510,11 @@ private fun TyreFormDialog(
                         validationError = "Use YYYY-MM-DD format for installation date."
                         return@Button
                     }
+                    val trimmedReplaceDate = replacementDate.trim()
+                    if (trimmedReplaceDate.isNotEmpty() && !DATE_REGEX.matches(trimmedReplaceDate)) {
+                        validationError = "Use YYYY-MM-DD format for replacement date."
+                        return@Button
+                    }
                     onSave(
                         TyreInput(
                             vehicleId = selectedVehicleId,
@@ -503,6 +522,7 @@ private fun TyreFormDialog(
                             brand = brand,
                             model = model,
                             installDate = trimmedDate,
+                            replacementDate = trimmedReplaceDate,
                             replacementInfo = replacementInfo,
                             status = status
                         )

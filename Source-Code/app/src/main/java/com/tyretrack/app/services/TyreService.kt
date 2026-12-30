@@ -15,6 +15,7 @@ data class SupabaseTyre(
     val brand: String? = null,
     val model: String? = null,
     @SerialName("install_date") val installDate: String? = null,
+    @SerialName("replacement_date") val replacementDate: String? = null,
     @SerialName("replacement_info") val replacementInfo: String? = null,
     val status: String = "active"
 )
@@ -26,6 +27,7 @@ private data class TyreInsertPayload(
     val brand: String? = null,
     val model: String? = null,
     @SerialName("install_date") val installDate: String? = null,
+    @SerialName("replacement_date") val replacementDate: String? = null,
     @SerialName("replacement_info") val replacementInfo: String? = null,
     val status: String = "active"
 )
@@ -36,6 +38,7 @@ private data class TyreUpdatePayload(
     val brand: String? = null,
     val model: String? = null,
     @SerialName("install_date") val installDate: String? = null,
+    @SerialName("replacement_date") val replacementDate: String? = null,
     @SerialName("replacement_info") val replacementInfo: String? = null,
     val status: String = "active"
 )
@@ -46,6 +49,7 @@ data class TyreInput(
     val brand: String,
     val model: String,
     val installDate: String,
+    val replacementDate: String = "",
     val replacementInfo: String,
     val status: String = "active"
 )
@@ -87,6 +91,7 @@ class SupabaseTyreService(
             brand = input.brand.trim().ifBlank { null },
             model = input.model.trim().ifBlank { null },
             installDate = input.installDate.trim().ifBlank { null },
+            replacementDate = input.replacementDate.trim().ifBlank { null },
             replacementInfo = input.replacementInfo.trim().ifBlank { null },
             status = input.status
         )
@@ -104,6 +109,7 @@ class SupabaseTyreService(
             brand = input.brand.trim().ifBlank { null },
             model = input.model.trim().ifBlank { null },
             installDate = input.installDate.trim().ifBlank { null },
+            replacementDate = input.replacementDate.trim().ifBlank { null },
             replacementInfo = input.replacementInfo.trim().ifBlank { null },
             status = input.status
         )
