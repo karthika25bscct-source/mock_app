@@ -17,7 +17,9 @@ data class SupabaseVehicle(
     @SerialName("vehicle_type") val vehicleType: String? = null,
     @SerialName("manufacturing_year") val manufacturingYear: Int? = null,
     @SerialName("recommended_pressure") val recommendedPressure: Double? = null,
-    @SerialName("recommended_pressure_unit") val recommendedPressureUnit: String = "PSI"
+    @SerialName("recommended_pressure_unit") val recommendedPressureUnit: String = "PSI",
+    @SerialName("rotation_interval_days") val rotationIntervalDays: Int? = null,
+    @SerialName("rotation_interval_mileage") val rotationIntervalMileage: Int? = null
 )
 
 @Serializable
@@ -29,7 +31,9 @@ private data class VehicleInsertPayload(
     @SerialName("vehicle_type") val vehicleType: String? = null,
     @SerialName("manufacturing_year") val manufacturingYear: Int? = null,
     @SerialName("recommended_pressure") val recommendedPressure: Double? = null,
-    @SerialName("recommended_pressure_unit") val recommendedPressureUnit: String = "PSI"
+    @SerialName("recommended_pressure_unit") val recommendedPressureUnit: String = "PSI",
+    @SerialName("rotation_interval_days") val rotationIntervalDays: Int? = null,
+    @SerialName("rotation_interval_mileage") val rotationIntervalMileage: Int? = null
 )
 
 @Serializable
@@ -40,7 +44,9 @@ private data class VehicleUpdatePayload(
     @SerialName("vehicle_type") val vehicleType: String? = null,
     @SerialName("manufacturing_year") val manufacturingYear: Int? = null,
     @SerialName("recommended_pressure") val recommendedPressure: Double? = null,
-    @SerialName("recommended_pressure_unit") val recommendedPressureUnit: String = "PSI"
+    @SerialName("recommended_pressure_unit") val recommendedPressureUnit: String = "PSI",
+    @SerialName("rotation_interval_days") val rotationIntervalDays: Int? = null,
+    @SerialName("rotation_interval_mileage") val rotationIntervalMileage: Int? = null
 )
 
 data class VehicleInput(
@@ -50,7 +56,9 @@ data class VehicleInput(
     val vehicleType: String,
     val manufacturingYear: Int?,
     val recommendedPressure: Double? = null,
-    val recommendedPressureUnit: String = "PSI"
+    val recommendedPressureUnit: String = "PSI",
+    val rotationIntervalDays: Int? = null,
+    val rotationIntervalMileage: Int? = null
 )
 
 interface VehicleService {
@@ -92,7 +100,9 @@ class SupabaseVehicleService(
             vehicleType = input.vehicleType.trim().ifBlank { null },
             manufacturingYear = input.manufacturingYear,
             recommendedPressure = input.recommendedPressure,
-            recommendedPressureUnit = input.recommendedPressureUnit
+            recommendedPressureUnit = input.recommendedPressureUnit,
+            rotationIntervalDays = input.rotationIntervalDays,
+            rotationIntervalMileage = input.rotationIntervalMileage
         )
         return supabase.from("vehicles")
             .insert(payload) {
@@ -110,7 +120,9 @@ class SupabaseVehicleService(
             vehicleType = input.vehicleType.trim().ifBlank { null },
             manufacturingYear = input.manufacturingYear,
             recommendedPressure = input.recommendedPressure,
-            recommendedPressureUnit = input.recommendedPressureUnit
+            recommendedPressureUnit = input.recommendedPressureUnit,
+            rotationIntervalDays = input.rotationIntervalDays,
+            rotationIntervalMileage = input.rotationIntervalMileage
         )
         return supabase.from("vehicles")
             .update(payload) {

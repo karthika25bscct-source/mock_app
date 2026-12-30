@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -52,6 +53,7 @@ import com.tyretrack.app.services.SupabaseRotationRecord
 import com.tyretrack.app.services.SupabaseVehicle
 import com.tyretrack.app.services.TyreService
 import com.tyretrack.app.services.VehicleService
+import com.tyretrack.app.utils.CalculatedRotationReminder
 import java.time.LocalDate
 
 private val ROTATION_POSITIONS = listOf("Front Left", "Front Right", "Rear Left", "Rear Right", "Spare")
@@ -76,6 +78,7 @@ fun MaintenanceScreen(
 
     var showAddDialog by remember { mutableStateOf(false) }
     var deletingRecord by remember { mutableStateOf<SupabaseRotationRecord?>(null) }
+    var editingScheduleVehicle by remember { mutableStateOf<SupabaseVehicle?>(null) }
 
     val vehicleById = remember(state.vehicles) { state.vehicles.associateBy { it.id } }
 
@@ -161,6 +164,38 @@ fun MaintenanceScreen(
 
             else -> {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Rotation Reminders", style = MaterialTheme.typography.titleLarge)
+                            TextButton(
+                                onClick = { editingScheduleVehicle = state.vehicles.firstOrNull() }
+                            ) {
+                                Text("Edit Schedule")
+                            }
+                        }
+                    }
+                    if (state.reminders.isEmpty()) {
+                        item {
+                            EmptyState("No rotation intervals configured. Tap Edit Schedule to set mileage or time intervals.")
+                        }
+                    } else {
+                        items(state.reminders, key = { "rem-${it.vehicleId}" }) { reminder ->
+                            RotationReminderCard(
+                                reminder = reminder,
+                                onEditSchedule = {
+                                    editingScheduleVehicle = state.vehicles.firstOrNull { it.id == reminder.vehicleId }
+                                }
+                            )
+                        }
+                    }
+                    item {
+                        Spacer(Modifier.height(8.dp))
+                        Text("Rotation History", style = MaterialTheme.typography.titleLarge)
+                    }
                     items(state.records, key = { it.id }) { record ->
                         RotationRecordCard(
                             record = record,
@@ -224,6 +259,164 @@ fun MaintenanceScreen(
             }
         )
     }
+
+    editingScheduleVehicle?.let { initialVehicle ->
+        EditReminderScheduleDialog(
+            vehicles = state.vehicles,
+            initialVehicle = initialVehicle,
+            isSaving = state.isSaving,
+            onDismiss = { editingScheduleVehicle = null },
+            onSave = { vehicleId, daysText, mileageText ->
+                vm.updateReminderSchedule(vehicleId, daysText, mileageText) {
+                    editingScheduleVehicle = null
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun RotationReminderCard(
+    reminder: CalculatedRotationReminder,
+    onEditSchedule: () -> Unit
+) {
+    val containerColor = if (reminder.isOverdue) {
+        MaterialTheme.colorScheme.errorContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+    val contentColor = if (reminder.isOverdue) {
+        MaterialTheme.colorScheme.onErrorContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val statusLabel = if (reminder.isOverdue) "OVERDUE" else "UPCOMING"
+    val details = buildList {
+        reminder.nextDueDate?.let { add("Due $it") }
+        reminder.nextDueMileage?.let { add("Due at $it km/mi") }
+    }.joinToString(" • ")
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = containerColor)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "${reminder.vehicleName} • $statusLabel",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = contentColor
+                )
+                if (details.isNotBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        details,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = contentColor
+                    )
+                }
+            }
+            IconButton(onClick = onEditSchedule) {
+                Icon(Icons.Default.Edit, contentDescription = "Edit schedule", tint = contentColor)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditReminderScheduleDialog(
+    vehicles: List<SupabaseVehicle>,
+    initialVehicle: SupabaseVehicle,
+    isSaving: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (String, String, String) -> Unit
+) {
+    var selectedVehicle by remember(initialVehicle) { mutableStateOf(initialVehicle) }
+    var daysText by remember(selectedVehicle) {
+        mutableStateOf(selectedVehicle.rotationIntervalDays?.toString().orEmpty())
+    }
+    var mileageText by remember(selectedVehicle) {
+        mutableStateOf(selectedVehicle.rotationIntervalMileage?.toString().orEmpty())
+    }
+    var vehicleMenuExpanded by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = { if (!isSaving) onDismiss() },
+        title = { Text("Edit Reminder Schedule") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ExposedDropdownMenuBox(
+                    expanded = vehicleMenuExpanded,
+                    onExpandedChange = { if (!isSaving) vehicleMenuExpanded = !vehicleMenuExpanded }
+                ) {
+                    OutlinedTextField(
+                        value = selectedVehicle.name,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Vehicle") },
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = vehicleMenuExpanded)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                    )
+                    ExposedDropdownMenu(
+                        expanded = vehicleMenuExpanded,
+                        onDismissRequest = { vehicleMenuExpanded = false }
+                    ) {
+                        vehicles.forEach { vehicle ->
+                            DropdownMenuItem(
+                                text = { Text(vehicle.name) },
+                                onClick = {
+                                    selectedVehicle = vehicle
+                                    vehicleMenuExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = daysText,
+                    onValueChange = { input -> if (input.all { it.isDigit() }) daysText = input },
+                    label = { Text("Time Interval (days, e.g. 180)") },
+                    singleLine = true,
+                    enabled = !isSaving,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = mileageText,
+                    onValueChange = { input -> if (input.all { it.isDigit() }) mileageText = input },
+                    label = { Text("Mileage Interval (e.g. 10000)") },
+                    singleLine = true,
+                    enabled = !isSaving,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onSave(selectedVehicle.id, daysText, mileageText) },
+                enabled = !isSaving
+            ) {
+                Text(if (isSaving) "Saving…" else "Save Schedule")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !isSaving) {
+                Text("Cancel")
+            }
+        }
+    )
 }
 
 @Composable

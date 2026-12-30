@@ -28,3 +28,6 @@
 [UP][UP][UP]
 [UP][UP][UP]
 [RSHIFT]Implement_tyre_rotation_record_management._[RSHIFT]Allow_users_to_record_re[BACKSPACE]otation_date,_mileage,_rotaion_pattern,y[BACKSPACE]tyre_positions_and_maintenance_nn[BACKSPACE]p[BACKSPACE]otes._save_all_records_in_supabase.[LEFT]t[UP][UP][UP]
+[UP][UP][UP]
+[UP][UP][UP]
+[RSHIFT]Create_an_automatic_rotation_reminder_calculation_system_based_on_ue[BACKSPACE]ser-configured_mileage_or_time_intervals._[RSHIFT]Display_upcoming_and_overdue_rotation_reminders._[RSHIFT]Allow_users_to_edit_reminder_sehedules.[UP][UP][UP]
