@@ -46,6 +46,7 @@ data class RotationRecordInput(
 interface RotationService {
     suspend fun getRotationRecords(): List<SupabaseRotationRecord>
     suspend fun addRotationRecord(input: RotationRecordInput): SupabaseRotationRecord
+    suspend fun updateRotationRecord(id: String, input: RotationRecordInput): SupabaseRotationRecord
     suspend fun deleteRotationRecord(id: String)
 }
 
@@ -85,6 +86,29 @@ class SupabaseRotationService(
         )
         return supabase.from("rotation_records")
             .insert(payload) {
+                select()
+            }
+            .decodeSingle<SupabaseRotationRecord>()
+    }
+
+    override suspend fun updateRotationRecord(
+        id: String,
+        input: RotationRecordInput
+    ): SupabaseRotationRecord {
+        val supabase = requireAuthenticatedClient()
+        val payload = RotationInsertPayload(
+            tyreId = input.tyreId,
+            vehicleId = input.vehicleId,
+            fromPosition = input.fromPosition,
+            toPosition = input.toPosition,
+            performedAt = input.performedAtIso,
+            mileage = input.mileage,
+            rotationPattern = input.rotationPattern.trim().ifBlank { null },
+            notes = input.notes.trim().ifBlank { null }
+        )
+        return supabase.from("rotation_records")
+            .update(payload) {
+                filter { eq("id", id) }
                 select()
             }
             .decodeSingle<SupabaseRotationRecord>()

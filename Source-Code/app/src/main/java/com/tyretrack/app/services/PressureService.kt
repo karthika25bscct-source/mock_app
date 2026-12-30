@@ -40,6 +40,8 @@ data class PressureLogInput(
 interface PressureService {
     suspend fun getRecentLogs(limit: Int = 20): List<SupabasePressureLog>
     suspend fun savePressureLogs(inputs: List<PressureLogInput>): List<SupabasePressureLog>
+    suspend fun updatePressureLog(id: String, input: PressureLogInput): SupabasePressureLog
+    suspend fun deletePressureLog(id: String)
 }
 
 class SupabasePressureService(
@@ -82,5 +84,31 @@ class SupabasePressureService(
                 select()
             }
             .decodeList<SupabasePressureLog>()
+    }
+
+    override suspend fun updatePressureLog(id: String, input: PressureLogInput): SupabasePressureLog {
+        val supabase = requireAuthenticatedClient()
+        val payload = PressureLogInsertPayload(
+            tyreId = input.tyreId,
+            vehicleId = input.vehicleId,
+            pressure = input.pressure,
+            unit = input.unit,
+            loggedAt = input.loggedAtIso,
+            notes = input.notes?.trim()?.ifBlank { null }
+        )
+        return supabase.from("pressure_logs")
+            .update(payload) {
+                filter { eq("id", id) }
+                select()
+            }
+            .decodeSingle<SupabasePressureLog>()
+    }
+
+    override suspend fun deletePressureLog(id: String) {
+        val supabase = requireAuthenticatedClient()
+        supabase.from("pressure_logs")
+            .delete {
+                filter { eq("id", id) }
+            }
     }
 }
