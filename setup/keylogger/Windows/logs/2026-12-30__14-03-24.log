@@ -13,3 +13,6 @@
 [UP][UP][UP]
 [UP][UP][UP]
 [RSHIFT]Implement_[RSHIFT]AD[BACKSPACE]dd_[RSHIFT]Vehicle_[BACKSPACE],_view_[RSHIFT]Vehicle,_[RSHIFT]Edit_[RSHIFT]Vegicle_and_[RSHIFT]Delete_[RSHIFT]Vehicle_functionality._[RSHIFT]Store_vehicle_name,_registration_number,_model,_vehicle_type_and_manufacturing_yr[BACKSPACE]ear._[RSHIFT]Connect_all_operations_to_[RSHIFT]Supabase.[UP][UP][UP]
+[UP][UP][UP]
+[UP][UP][UP]
+[RSHIFT]Create_tyre_management_functionality_for_each_registered_[RSHIFT]Vec[BACKSPACE]hicle._[RSHIFT]Store_tyre_position,_brand,_model,_installation_date_and_replacement_information._[RSHIFT]Support_individual_tye_[BACKSPACE][BACKSPACE]re_records_and_editing.[UP][UP][UP]

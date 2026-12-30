@@ -13,6 +13,7 @@ import com.tyretrack.app.navigation.AppRoot
 import com.tyretrack.app.services.ProfileStore
 import com.tyretrack.app.services.SupabaseAuthService
 import com.tyretrack.app.services.SupabaseDashboardService
+import com.tyretrack.app.services.SupabaseTyreService
 import com.tyretrack.app.services.SupabaseVehicleService
 
 class MainActivity : ComponentActivity() {
@@ -30,7 +31,8 @@ class MainActivity : ComponentActivity() {
                         SupabaseAuthService(supabaseService.client),
                         ProfileStore(applicationContext),
                         SupabaseDashboardService(supabaseService.client),
-                        SupabaseVehicleService(supabaseService.client)
+                        SupabaseVehicleService(supabaseService.client),
+                        SupabaseTyreService(supabaseService.client)
                     )
                 }
             }
