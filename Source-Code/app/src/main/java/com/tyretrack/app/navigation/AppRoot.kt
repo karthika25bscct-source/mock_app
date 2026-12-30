@@ -57,6 +57,8 @@ fun AppRoot(
                     AppStage.Onboarding
                 } else if (!preferences.getBoolean(REGISTRATION_COMPLETE, false)) {
                     AppStage.Registration
+                } else if (supabaseConfigured && !authService.isAuthenticated()) {
+                    AppStage.Login
                 } else {
                     AppStage.Main
                 }
@@ -89,7 +91,20 @@ fun AppRoot(
                 },
                 onBackToRegistration = { stage = AppStage.Registration }
             )
-            AppStage.Main -> TyreTrackNavigation(repository, supabaseConfigured, dashboardService, vehicleService, tyreService, pressureService, rotationService)
+            AppStage.Main -> TyreTrackNavigation(
+                repository = repository,
+                supabaseConfigured = supabaseConfigured,
+                dashboardService = dashboardService,
+                vehicleService = vehicleService,
+                tyreService = tyreService,
+                pressureService = pressureService,
+                rotationService = rotationService,
+                authService = authService,
+                profileStore = profileStore,
+                onLoggedOut = {
+                    stage = AppStage.Login
+                }
+            )
         }
     }
 }

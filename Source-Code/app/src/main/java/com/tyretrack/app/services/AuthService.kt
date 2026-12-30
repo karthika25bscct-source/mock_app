@@ -24,6 +24,8 @@ interface AuthService {
     suspend fun register(fullName: String, email: String, password: String): RegistrationResult
     suspend fun login(email: String, password: String): LoginResult
     suspend fun sendPasswordResetEmail(email: String)
+    suspend fun logout()
+    fun isAuthenticated(): Boolean
 }
 
 class SupabaseAuthService(
@@ -72,4 +74,11 @@ class SupabaseAuthService(
         )
         supabase.auth.resetPasswordForEmail(email)
     }
+
+    override suspend fun logout() {
+        client?.auth?.signOut()
+    }
+
+    override fun isAuthenticated(): Boolean =
+        client?.auth?.currentSessionOrNull() != null
 }
