@@ -1,0 +1,58 @@
+package com.tyretrack.app.navigation
+
+import android.content.Context
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.tyretrack.app.presentation.screens.OnboardingScreen
+import com.tyretrack.app.presentation.screens.SplashScreen
+import com.tyretrack.app.repositories.TyreTrackRepository
+
+private const val ONBOARDING_COMPLETE = "onboarding_complete"
+
+@Composable
+fun AppRoot(
+    repository: TyreTrackRepository,
+    supabaseConfigured: Boolean
+) {
+    val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences("tyretrack", Context.MODE_PRIVATE) }
+    var stage by remember { mutableStateOf(AppStage.Splash) }
+
+    AnimatedContent(
+        targetState = stage,
+        transitionSpec = {
+            fadeIn(tween(450)) togetherWith fadeOut(tween(350))
+        },
+        label = "app-root"
+    ) { current ->
+        when (current) {
+            AppStage.Splash -> SplashScreen {
+                stage = if (preferences.getBoolean(ONBOARDING_COMPLETE, false)) {
+                    AppStage.Main
+                } else {
+                    AppStage.Onboarding
+                }
+            }
+            AppStage.Onboarding -> OnboardingScreen {
+                preferences.edit().putBoolean(ONBOARDING_COMPLETE, true).apply()
+                stage = AppStage.Main
+            }
+            AppStage.Main -> TyreTrackNavigation(repository, supabaseConfigured)
+        }
+    }
+}
+
+private enum class AppStage {
+    Splash,
+    Onboarding,
+    Main
+}

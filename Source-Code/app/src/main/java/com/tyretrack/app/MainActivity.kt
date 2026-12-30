@@ -9,7 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.tyretrack.app.presentation.theme.TyreTrackTheme
-import com.tyretrack.app.navigation.TyreTrackNavigation
+import com.tyretrack.app.navigation.AppRoot
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             TyreTrackTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    TyreTrackNavigation(repository, supabaseService.isConfigured)
+                    AppRoot(repository, supabaseService.isConfigured)
                 }
             }
         }
