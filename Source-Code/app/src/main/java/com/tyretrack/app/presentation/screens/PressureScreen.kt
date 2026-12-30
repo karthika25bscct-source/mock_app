@@ -44,6 +44,7 @@ import com.tyretrack.app.presentation.PressureViewModelFactory
 import com.tyretrack.app.services.PressureService
 import com.tyretrack.app.services.TyreService
 import com.tyretrack.app.services.VehicleService
+import com.tyretrack.app.utils.PressureStatusHelper
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -308,10 +309,17 @@ fun PressureScreen(
             item { EmptyState("No pressure readings recorded yet.") }
         } else {
             items(state.recentLogs, key = { it.id }) { log ->
-                val vehicleName = vehicleById[log.vehicleId]?.name ?: "Vehicle"
+                val vehicle = vehicleById[log.vehicleId]
+                val vehicleName = vehicle?.name ?: "Vehicle"
                 val position = tyreById[log.tyreId]?.position ?: "Tyre"
+                val status = PressureStatusHelper.evaluate(
+                    recordedPressure = log.pressure,
+                    recordedUnit = log.unit,
+                    recommendedPressure = vehicle?.recommendedPressure,
+                    recommendedUnit = vehicle?.recommendedPressureUnit
+                )
                 ListRow(
-                    title = "$vehicleName • $position",
+                    title = "$vehicleName • $position (${status.label})",
                     subtitle = "${log.pressure} ${log.unit} • ${log.loggedAt.take(16).replace('T', ' ')}"
                 )
             }

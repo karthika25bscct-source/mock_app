@@ -15,7 +15,9 @@ data class SupabaseVehicle(
     val registration: String? = null,
     val model: String? = null,
     @SerialName("vehicle_type") val vehicleType: String? = null,
-    @SerialName("manufacturing_year") val manufacturingYear: Int? = null
+    @SerialName("manufacturing_year") val manufacturingYear: Int? = null,
+    @SerialName("recommended_pressure") val recommendedPressure: Double? = null,
+    @SerialName("recommended_pressure_unit") val recommendedPressureUnit: String = "PSI"
 )
 
 @Serializable
@@ -25,7 +27,9 @@ private data class VehicleInsertPayload(
     val registration: String? = null,
     val model: String? = null,
     @SerialName("vehicle_type") val vehicleType: String? = null,
-    @SerialName("manufacturing_year") val manufacturingYear: Int? = null
+    @SerialName("manufacturing_year") val manufacturingYear: Int? = null,
+    @SerialName("recommended_pressure") val recommendedPressure: Double? = null,
+    @SerialName("recommended_pressure_unit") val recommendedPressureUnit: String = "PSI"
 )
 
 @Serializable
@@ -34,7 +38,9 @@ private data class VehicleUpdatePayload(
     val registration: String? = null,
     val model: String? = null,
     @SerialName("vehicle_type") val vehicleType: String? = null,
-    @SerialName("manufacturing_year") val manufacturingYear: Int? = null
+    @SerialName("manufacturing_year") val manufacturingYear: Int? = null,
+    @SerialName("recommended_pressure") val recommendedPressure: Double? = null,
+    @SerialName("recommended_pressure_unit") val recommendedPressureUnit: String = "PSI"
 )
 
 data class VehicleInput(
@@ -42,7 +48,9 @@ data class VehicleInput(
     val registration: String,
     val model: String,
     val vehicleType: String,
-    val manufacturingYear: Int?
+    val manufacturingYear: Int?,
+    val recommendedPressure: Double? = null,
+    val recommendedPressureUnit: String = "PSI"
 )
 
 interface VehicleService {
@@ -82,7 +90,9 @@ class SupabaseVehicleService(
             registration = input.registration.trim().ifBlank { null },
             model = input.model.trim().ifBlank { null },
             vehicleType = input.vehicleType.trim().ifBlank { null },
-            manufacturingYear = input.manufacturingYear
+            manufacturingYear = input.manufacturingYear,
+            recommendedPressure = input.recommendedPressure,
+            recommendedPressureUnit = input.recommendedPressureUnit
         )
         return supabase.from("vehicles")
             .insert(payload) {
@@ -98,7 +108,9 @@ class SupabaseVehicleService(
             registration = input.registration.trim().ifBlank { null },
             model = input.model.trim().ifBlank { null },
             vehicleType = input.vehicleType.trim().ifBlank { null },
-            manufacturingYear = input.manufacturingYear
+            manufacturingYear = input.manufacturingYear,
+            recommendedPressure = input.recommendedPressure,
+            recommendedPressureUnit = input.recommendedPressureUnit
         )
         return supabase.from("vehicles")
             .update(payload) {

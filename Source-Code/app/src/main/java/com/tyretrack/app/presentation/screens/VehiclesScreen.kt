@@ -287,6 +287,10 @@ private fun VehicleDetailDialog(
                 DetailRow("Model", vehicle.model)
                 DetailRow("Vehicle Type", vehicle.vehicleType)
                 DetailRow("Manufacturing Year", vehicle.manufacturingYear?.toString())
+                DetailRow(
+                    "Recommended Pressure",
+                    vehicle.recommendedPressure?.let { "$it ${vehicle.recommendedPressureUnit}" }
+                )
             }
         },
         confirmButton = {
@@ -343,6 +347,12 @@ private fun VehicleFormDialog(
     var yearText by remember(initialVehicle) {
         mutableStateOf(initialVehicle?.manufacturingYear?.toString().orEmpty())
     }
+    var recommendedPressureText by remember(initialVehicle) {
+        mutableStateOf(initialVehicle?.recommendedPressure?.toString().orEmpty())
+    }
+    var recommendedUnit by remember(initialVehicle) {
+        mutableStateOf(initialVehicle?.recommendedPressureUnit ?: "PSI")
+    }
     var validationError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
@@ -396,6 +406,35 @@ private fun VehicleFormDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = recommendedPressureText,
+                        onValueChange = { input ->
+                            if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
+                                recommendedPressureText = input
+                                validationError = null
+                            }
+                        },
+                        label = { Text("Recommended ($recommendedUnit)") },
+                        singleLine = true,
+                        enabled = !isSaving,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
+                        onClick = {
+                            recommendedUnit = if (recommendedUnit == "PSI") "BAR" else "PSI"
+                            validationError = null
+                        },
+                        enabled = !isSaving
+                    ) {
+                        Text(recommendedUnit)
+                    }
+                }
                 validationError?.let {
                     Text(
                         it,
@@ -422,13 +461,27 @@ private fun VehicleFormDialog(
                         }
                         y
                     }
+                    val parsedRecommended = if (recommendedPressureText.isBlank()) {
+                        null
+                    } else {
+                        val p = recommendedPressureText.toDoubleOrNull()
+                        val validRange = if (recommendedUnit == "PSI") 1.0..150.0 else 0.1..10.3
+                        if (p == null || p !in validRange) {
+                            val rangeMsg = if (recommendedUnit == "PSI") "1 to 150 PSI" else "0.1 to 10.3 BAR"
+                            validationError = "Recommended pressure must be between $rangeMsg."
+                            return@Button
+                        }
+                        p
+                    }
                     onSave(
                         VehicleInput(
                             name = name,
                             registration = registration,
                             model = model,
                             vehicleType = vehicleType,
-                            manufacturingYear = parsedYear
+                            manufacturingYear = parsedYear,
+                            recommendedPressure = parsedRecommended,
+                            recommendedPressureUnit = recommendedUnit
                         )
                     )
                 },

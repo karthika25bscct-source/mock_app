@@ -46,6 +46,7 @@ import com.tyretrack.app.services.PressureService
 import com.tyretrack.app.services.SupabasePressureLog
 import com.tyretrack.app.services.TyreService
 import com.tyretrack.app.services.VehicleService
+import com.tyretrack.app.utils.PressureStatusHelper
 
 private val HISTORY_POSITIONS = listOf("Front Left", "Front Right", "Rear Left", "Rear Right", "Spare")
 
@@ -223,11 +224,18 @@ fun PressureHistoryScreen(
             item { EmptyState("No pressure history records match the selected filters.") }
         } else {
             items(filteredLogs, key = { it.id }) { log ->
-                val vehicleName = vehicleById[log.vehicleId]?.name ?: "Vehicle"
+                val vehicle = vehicleById[log.vehicleId]
+                val vehicleName = vehicle?.name ?: "Vehicle"
                 val position = tyreById[log.tyreId]?.position ?: "Tyre"
+                val status = PressureStatusHelper.evaluate(
+                    recordedPressure = log.pressure,
+                    recordedUnit = log.unit,
+                    recommendedPressure = vehicle?.recommendedPressure,
+                    recommendedUnit = vehicle?.recommendedPressureUnit
+                )
                 val noteSuffix = log.notes?.takeIf { it.isNotBlank() }?.let { " • $it" }.orEmpty()
                 ListRow(
-                    title = "$vehicleName • $position",
+                    title = "$vehicleName • $position (${status.label})",
                     subtitle = "${log.pressure} ${log.unit} • ${log.loggedAt.take(16).replace('T', ' ')}$noteSuffix"
                 )
             }
