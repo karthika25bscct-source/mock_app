@@ -19,6 +19,7 @@ import com.tyretrack.app.presentation.screens.SplashScreen
 import com.tyretrack.app.repositories.TyreTrackRepository
 import com.tyretrack.app.services.AuthService
 import com.tyretrack.app.services.DashboardService
+import com.tyretrack.app.services.MaintenanceReminderService
 import com.tyretrack.app.services.PressureService
 import com.tyretrack.app.services.ProfileStore
 import com.tyretrack.app.services.RotationService
@@ -38,7 +39,8 @@ fun AppRoot(
     vehicleService: VehicleService,
     tyreService: TyreService,
     pressureService: PressureService,
-    rotationService: RotationService
+    rotationService: RotationService,
+    reminderService: MaintenanceReminderService
 ) {
     val context = LocalContext.current
     val preferences = remember { context.getSharedPreferences("tyretrack", Context.MODE_PRIVATE) }
@@ -99,6 +101,7 @@ fun AppRoot(
                 tyreService = tyreService,
                 pressureService = pressureService,
                 rotationService = rotationService,
+                reminderService = reminderService,
                 authService = authService,
                 profileStore = profileStore,
                 onLoggedOut = {

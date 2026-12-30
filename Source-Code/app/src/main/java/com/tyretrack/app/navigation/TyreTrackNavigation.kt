@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Home
@@ -50,12 +51,14 @@ import com.tyretrack.app.presentation.screens.DashboardScreen
 import com.tyretrack.app.presentation.screens.MaintenanceScreen
 import com.tyretrack.app.presentation.screens.PressureHistoryScreen
 import com.tyretrack.app.presentation.screens.PressureScreen
+import com.tyretrack.app.presentation.screens.ReportsScreen
 import com.tyretrack.app.presentation.screens.SettingsScreen
 import com.tyretrack.app.presentation.screens.TyresScreen
 import com.tyretrack.app.presentation.screens.VehiclesScreen
 import com.tyretrack.app.repositories.TyreTrackRepository
 import com.tyretrack.app.services.AuthService
 import com.tyretrack.app.services.DashboardService
+import com.tyretrack.app.services.MaintenanceReminderService
 import com.tyretrack.app.services.PressureService
 import com.tyretrack.app.services.ProfileStore
 import com.tyretrack.app.services.RotationService
@@ -69,6 +72,7 @@ enum class AppDestination(val route: String, val label: String, val icon: ImageV
     Pressure("pressure", "Pressure", Icons.Default.Speed),
     History("history", "History", Icons.Default.ShowChart),
     Maintenance("maintenance", "Maintenance", Icons.Default.Build),
+    Reports("reports", "Reports", Icons.Default.Assessment),
     Settings("settings", "Settings", Icons.Default.Settings)
 }
 
@@ -81,6 +85,7 @@ fun TyreTrackNavigation(
     tyreService: TyreService,
     pressureService: PressureService,
     rotationService: RotationService,
+    reminderService: MaintenanceReminderService,
     authService: AuthService,
     profileStore: ProfileStore,
     onLoggedOut: () -> Unit
@@ -146,6 +151,9 @@ fun TyreTrackNavigation(
                         }
                         composable(AppDestination.Maintenance.route) {
                             MaintenanceScreen(rotationService, vehicleService, tyreService)
+                        }
+                        composable(AppDestination.Reports.route) {
+                            ReportsScreen(vehicleService, tyreService, pressureService, rotationService, reminderService)
                         }
                         composable(AppDestination.Settings.route) {
                             SettingsScreen(supabaseConfigured, authService, profileStore, onLoggedOut)
