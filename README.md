@@ -1,200 +1,162 @@
 # TyreTrack
 
-TyreTrack is a Kotlin Multiplatform/Compose Multiplatform mobile application
-with a FastAPI/PostgreSQL backend for tyre maintenance records, pressure
-monitoring, rotation scheduling, reminders, and vehicle management.
+TyreTrack is an Android fleet and tyre management application built with **Kotlin**, **Jetpack Compose**, and **Supabase** (Authentication + PostgreSQL with Row-Level Security).
 
-![TyreTrack app icon](Source-Code/iosApp/TyreTrack/Assets.xcassets/AppIcon.appiconset/AppIcon.png)
+---
 
-## Problem and solution
+## Project Overview
 
-Tyre pressure checks, rotations, tyre changes, and service history are easy to
-lose when records are kept across notes and receipts. TyreTrack keeps records
-by authenticated user and vehicle, displays tyre age and maintenance history,
-and schedules reminders. Pressure alerts compare against ranges supplied by
-the user; the app never invents recommended pressure values.
+TyreTrack helps vehicle owners and fleet managers track vehicles, individual tyre installations, tyre pressure readings, rotation history, maintenance reminders, and vehicle-wise maintenance reports in one place.
+
+## Problem Statement
+
+Vehicle owners often track tyre pressure checks, rotations, and replacements manually or across scattered notes, making it easy to miss maintenance intervals, overlook abnormal pressure readings, or lose track of tyre age.
+
+## Objectives
+
+- Provide a centralized mobile interface for managing vehicles and individual tyre records (`Front Left`, `Front Right`, `Rear Left`, `Rear Right`, `Spare`).
+- Record and monitor tyre pressure readings in `PSI` or `BAR` against user-configured per-vehicle recommended pressures.
+- Automate tyre rotation reminder calculations based on user-configured time (days) and mileage intervals.
+- Secure user data with Supabase Authentication and PostgreSQL Row-Level Security (RLS).
+
+---
 
 ## Features
 
-- Registration, login, JWT session handling, logout, profile editing, forgot
-  password/reset, secure token storage, and owner-scoped records.
-- Vehicles and four tyre positions: Front Left, Front Right, Rear Left and
-  Rear Right.
-- Tyre brand, installation date, notes and calculated age.
-- PSI/Bar pressure readings with timestamp, history filters, charts, and
-  user-configured recommended ranges.
-- Rotation scheduling, completion, history and reminders.
-- Central notification preferences and Android/iOS local notifications.
-- FastAPI REST APIs, SQLAlchemy/PostgreSQL persistence, Alembic migrations,
-  idempotent mobile creates, network-failure data retention, and validation.
+- **Authentication & Password Recovery**: Email/password registration, sign-in, session persistence, sign-out, and Supabase password recovery emails (`LoginScreen`, `RegistrationScreen`, `AuthService`).
+- **Live Dashboard**: Displays total vehicles, registered tyres, maintenance status counts (`pending`, `overdue`, `snoozed`, `completed`), latest pressure readings, upcoming rotation dates, and prioritized maintenance alerts (`High`, `Medium`, `Low`).
+- **Vehicle Management**: Create, view, edit, and delete vehicles with name, registration number, model, vehicle type, manufacturing year, recommended pressure (`PSI`/`BAR`), and rotation intervals.
+- **Tyre Management**: Per-vehicle tyre records storing position, brand, model, installation date, calculated tyre age (years and months), replacement date, replacement notes, and status (`active`, `spare`, `removed`).
+- **Pressure Recording & Monitoring**: Log `PSI` or `BAR` readings with date and time for all four tyre positions, with range validation (`1–150 PSI` / `0.1–10.3 BAR`) and `Low` / `Normal` / `High` / `Not configured` status comparison.
+- **Pressure History**: Filterable history by date range (`All Time`, `Last 7 Days`, `Last 30 Days`, `Last 90 Days`), vehicle, and tyre position, with a Compose `Canvas` trend chart.
+- **Rotation Management & Reminders**: Log rotation date, mileage, rotation pattern, and tyre positions; automatically calculate upcoming and overdue rotation reminders; edit schedules per vehicle.
+- **Local Notifications**: Android `AlarmManager` + `NotificationCompat` + `NotificationChannel` reminders for pressure checks and rotations, with `POST_NOTIFICATIONS` runtime permission handling and `BOOT_COMPLETED` rescheduling.
+- **Maintenance Reports**: Vehicle-wise summaries, tyre ages, upcoming maintenance, and an activity bar chart.
+
+---
+
+## Technologies Used
+
+- **Language**: Kotlin
+- **UI**: Jetpack Compose & Material 3
+- **Navigation**: AndroidX Navigation Compose
+- **Backend & Database**: Supabase (`Auth`, `Postgrest`, PostgreSQL)
+- **Notifications**: Android `AlarmManager`, `NotificationCompat`, `BroadcastReceiver`
+- **Build System**: Gradle Wrapper (`gradlew.bat`)
+
+---
 
 ## Architecture
 
+TyreTrack follows a layered MVVM architecture:
+- **UI Layer (`presentation/screens/`)**: Stateless/state-driven Jetpack Compose screens.
+- **State Layer (`presentation/`)**: `ViewModel` classes managing `StateFlow` UI states, validation, loading, and retry states.
+- **Repository & Service Layer (`repositories/`, `services/`)**: `SupabaseRepository` (`RepoResult.Success` / `RepoResult.Error`) and dedicated Supabase services (`AuthService`, `VehicleService`, `TyreService`, `PressureService`, `RotationService`, `MaintenanceReminderService`, `DashboardService`).
+- **Utilities (`utils/`, `notifications/`)**: `ErrorHandler`, `PressureStatusHelper`, `TyreAgeHelper`, `RotationReminderCalculator`, `NotificationHelper`, `ReminderScheduler`.
+
+---
+
+## Backend & PostgreSQL Database Setup (Supabase)
+
+SQL migrations are located in `Source-Code/supabase/migrations/`:
+1. `20261230130500_tyretrack_schema.sql` — Core tables (`profiles`, `vehicles`, `tyres`, `pressure_logs`, `rotation_records`, `maintenance_reminders`).
+2. `20261230130501_tyretrack_indexes.sql` — Database indexes.
+3. `20261230130502_tyretrack_rls.sql` — Row-Level Security (RLS) policies scoping all records to `auth.uid()`.
+4. `20261230142000_vehicles_type_year.sql` — `vehicle_type` and `manufacturing_year` on `vehicles`.
+5. `20261230142300_tyres_model_replacement.sql` — `model` and `replacement_info` on `tyres`.
+6. `20261230143000_vehicles_recommended_pressure.sql` — `recommended_pressure` and `recommended_pressure_unit` on `vehicles`.
+7. `20261230143200_rotation_records_mileage_pattern.sql` — `mileage` and `rotation_pattern` on `rotation_records`.
+8. `20261230143500_vehicles_rotation_intervals.sql` — `rotation_interval_days` and `rotation_interval_mileage` on `vehicles`.
+9. `20261230143800_tyres_replacement_date.sql` — `replacement_date` on `tyres`.
+
+---
+
+## Authentication
+
+- Uses Supabase Email/Password authentication and password recovery (`resetPasswordForEmail`).
+- `AppRoot` checks `authService.isAuthenticated()` on startup when Supabase is configured and routes unauthenticated users to `LoginScreen`.
+- Signing out from `SettingsScreen` clears `ProfileStore`, calls `authService.logout()`, and returns to `LoginScreen`.
+
+---
+
+## Folder Structure
+
 ```text
 Source-Code/
-  shared/src/commonMain/       shared Compose UI, models, repositories, API
-  shared/src/androidMain/      Android secure storage/network/notifications
-  shared/src/iosMain/          iOS Keychain/network/notifications
-  androidApp/                  Android application and release signing setup
-  iosApp/TyreTrack/            XcodeGen project and iOS app resources
-
-backend/
-  app/routers/                 REST endpoints
-  app/services/                owner-scoped business logic
-  app/models.py                SQLAlchemy tables
-  app/schemas.py               Pydantic validation
-  app/config.py                environment settings
-  alembic/                     database migrations
-  tests/                       backend tests
+├── app/src/main/java/com/tyretrack/app/
+│   ├── MainActivity.kt
+│   ├── TyreTrackApplication.kt
+│   ├── components/          # Shared UI components
+│   ├── navigation/          # AppRoot & TyreTrackNavigation
+│   ├── notifications/       # NotificationHelper, ReminderScheduler, Receivers
+│   ├── presentation/        # ViewModels & Compose screens
+│   ├── repositories/        # SupabaseRepository & RepoResult
+│   ├── services/            # Supabase Auth & Postgrest services
+│   └── utils/               # ErrorHandler, PressureStatusHelper, TyreAgeHelper, RotationReminderCalculator
+├── app/src/test/java/com/tyretrack/app/
+│   └── UnauthorizedAccessTest.kt
+└── supabase/migrations/     # PostgreSQL schema, indexes, and RLS policies
 ```
 
-The mobile app uses shared Ktor networking and JSON serialization. Production
-requests use HTTPS. The backend validates inputs, authenticates JWT bearer
-tokens, scopes resources to the current account, and persists records through
-SQLAlchemy. Alembic applies schema changes; startup does not silently create or
-migrate tables.
+---
 
-## Requirements
+## Installation Steps
 
-- JDK 17 and Android Studio/Android SDK.
-- Python 3.10+ (3.12 is used by the current Windows test environment).
-- PostgreSQL, or Docker Desktop for the included PostgreSQL service.
-- macOS, Xcode, XcodeGen and an Apple signing team for iOS release builds.
-- A release keystore for a signed Android APK.
+1. Clone the repository and open `Source-Code` in Android Studio.
+2. Copy `Source-Code/supabase.properties.example` and configure your `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
+3. Apply the SQL migrations in `Source-Code/supabase/migrations/` to your Supabase project.
+4. Build and run unit tests:
+   ```powershell
+   cd Source-Code
+   .\gradlew.bat testDebugUnitTest
+   ```
 
-## Backend setup
+## APK Installation
 
-From the repository root:
+1. Build the release APK:
+   ```powershell
+   cd Source-Code
+   .\gradlew.bat assembleRelease
+   ```
+2. Install `Source-Code\app\build\outputs\apk\release\app-release.apk` on an Android device via `adb install` or Android Studio.
 
-```powershell
-Copy-Item backend\.env.example backend\.env
-```
+---
 
-Edit `backend\.env`. Set `JWT_SECRET` to a unique random value of at least 32
-characters and configure `DATABASE_URL` for PostgreSQL. Never commit `.env`.
-For the included local PostgreSQL service:
+## User Guide
 
-```powershell
-docker compose up -d postgres
-```
+1. **Register / Sign In**: Create an account or sign in (use **Forgot password?** if needed).
+2. **Add a Vehicle**: Open **Vehicles**, tap **Add**, and enter vehicle details and recommended pressure.
+3. **Register Tyres**: Open **Tyres**, select a vehicle, and add tyre records for each position.
+4. **Log Pressure**: Open **Pressure**, select the vehicle and unit (`PSI`/`BAR`), and save readings.
+5. **View History & Reports**: Use **History** for filtered trend charts and **Reports** for vehicle-wise summaries.
+6. **Manage Rotations & Reminders**: Open **Maintenance** to log rotations and edit reminder intervals.
 
-Install and run:
+---
 
-```powershell
-Set-Location backend
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
-alembic upgrade head
-uvicorn app.main:app --reload --host 0.0.0.0
-```
+## Screenshots
 
-Development API: `http://localhost:8000`; health:
-`http://localhost:8000/health`; Swagger: `http://localhost:8000/docs`.
-Production mode disables Swagger/OpenAPI docs and redirects HTTP to HTTPS.
-Deploy behind a trusted TLS proxy that forwards the original HTTPS scheme.
+*No screenshots are included yet. Add captured device/emulator screenshots here after running the app.*
 
-## Mobile setup
+---
 
-Start the backend first. Android emulator debug defaults to
-`http://10.0.2.2:8000/api`. A physical device needs a reachable development
-host address. Override with `TYRETRACK_DEBUG_API_BASE_URL` or
-`-PtyreTrackDebugApiBaseUrl=http://<host>:8000/api`.
+## Testing
 
-```powershell
-Set-Location Source-Code
-.\gradlew.bat :androidApp:installDebug
-```
+- Unit tests for unauthorized access are defined in `Source-Code/app/src/test/java/com/tyretrack/app/UnauthorizedAccessTest.kt`.
+- *Note: Automated Gradle execution and live device/Supabase end-to-end tests were not run in the offline sandbox environment.*
 
-The iOS simulator Debug configuration uses
-`http://localhost:8000/api`. Physical iPhone development requires a reachable
-development API URL and transport-security configuration. iOS release must use
-the production HTTPS endpoint.
+---
 
-## Tests
+## Limitations
 
-Backend tests:
+- Requires an active internet connection and configured Supabase project for live data sync.
+- End-to-end device testing and release APK signing require running Gradle in an environment with network access and Android SDK/keystore configuration.
 
-```powershell
-Set-Location backend
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
+## Future Enhancements
 
-Shared Kotlin metadata:
+- Offline-first sync queue between Room and Supabase.
+- Push notifications via Firebase Cloud Messaging (FCM).
+- Exportable PDF/CSV maintenance reports.
 
-```powershell
-Set-Location Source-Code
-.\gradlew.bat :shared:compileCommonMainKotlinMetadata --no-daemon
-```
+## Conclusion
 
-Android compile:
-
-```powershell
-.\gradlew.bat :androidApp:compileDebugKotlin --no-daemon
-```
-
-Actual Android/iOS device checks are required for notification permissions,
-scheduled delivery, navigation, layouts, and release behavior. Windows cannot
-build or archive an iOS app; macOS/Xcode is required.
-
-## Android release APK
-
-Create a release keystore outside the repository. Set these environment
-variables in the build shell from a protected secret store:
-
-```text
-TYRETRACK_RELEASE_STORE_FILE
-TYRETRACK_RELEASE_STORE_PASSWORD
-TYRETRACK_RELEASE_KEY_ALIAS
-TYRETRACK_RELEASE_KEY_PASSWORD
-TYRETRACK_API_BASE_URL
-```
-
-`TYRETRACK_API_BASE_URL` must be the production HTTPS API URL and must not be
-the placeholder `https://api.example.com/api`. Then:
-
-```powershell
-Set-Location Source-Code
-.\gradlew.bat :androidApp:assembleRelease --no-daemon
-```
-
-The signed APK is under
-`Source-Code/androidApp/build/outputs/apk/release/`. The build explicitly
-checks signing credentials and the production API URL.
-
-## iOS release
-
-On macOS:
-
-```bash
-cd Source-Code
-./gradlew :shared:assembleSharedReleaseXCFramework --no-daemon
-cd iosApp/TyreTrack
-xcodegen generate
-```
-
-In Xcode, select the `TyreTrack` scheme, set the production HTTPS API URL,
-select the correct Apple team, archive, sign, and test. Apple certificates,
-provisioning, App Store distribution, and device testing remain release-owner
-tasks. The checked-in `https://api.example.com/api` value is a placeholder.
-
-## Screenshots and end-user instructions
-
-No approved device screenshots are currently checked into the repository.
-Capture Android and iOS screens from running release candidates and add them
-under `docs/screenshots/` when available.
-
-End users register/login, add a vehicle, add tyre details for each wheel,
-record pressure readings, configure their own recommended range, schedule
-rotations, complete maintenance, and review history/reminders. Notification
-permissions must be allowed on the device. The app cannot show a pressure
-alert against an unknown recommended range.
-
-## Deployment and data safety
-
-- Keep JWT secrets, database passwords, SMTP credentials, signing keys and
-  keystores outside source control.
-- Use HTTPS, PostgreSQL backups/restores, and a production-grade database.
-- Apply Alembic migrations before deploying a new backend.
-- Never expose database credentials or rely on client-side ownership checks.
-- Test release builds on real devices and verify notification timing.
+TyreTrack provides a structured, secure, and user-friendly Android solution for tracking vehicle tyres, pressure health, rotation schedules, and maintenance history backed by Supabase PostgreSQL.

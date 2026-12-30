@@ -14,3 +14,10 @@ perform_complete_end-t-[BACKSPACE]o-end_testing_using_a_real_[RSHIFT]Supabase_pr
 [UP][UP][UP]
 [UP][UP][UP]
 configure_the_[RSHIFT]AN[BACKSPACE]ndroid_release_build_using_[RSHIFT]Gradle_[RSHIFT]Wrapper_and_[RSHIFT]Andoid_[RSHIFT]Studio._[RSHIFT]Build_a_signed_release_[RSHIFT]APK_using_the_configured_siging[BACKSPACE][BACKSPACE][BACKSPACE]ning_credentials._[RSHIFT]Verify_the_[RSHIFT]APk[BACKSPACE][RSHIFT]K_exists_ad_provide_its_a[BACKSPACE]exact_location._[RSHIFT]Do_not_expose_signing_passwords_ori_private_keys.[UP][UP][UP]
+[DOWN][DOWN][UP][UP][UP]
+[UP][UP][UP]
+[RSHIFT]Create_a_professional_[RSHIFT]READ[RSHIFT]ME.md_for_[RSHIFT]TYRE[RSHIFT]TACK_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]yer[BACKSPACE][BACKSPACE]re[RSHIFT]Track_covering_project_overview,_problem_statement,_objectives,features,_technologies,_architecture,[BACKSPACE]backend[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE],backend,[RSHIFT]Supabase,[RSHIFT]Ps[BACKSPACE]ostgre[RSHIFT]S[RSHIFT]QL_databse_setup,authentication,folder_structure,_installatio_steps,_a[RSHIFT]PK_istallation,user_guide,actual_screenshots,testing_[BACKSPACE],_limitations,future_enhancement_and_conclusion.[RSHIFT]User_[BACKSPACE][BACKSPACE]_clee[BACKSPACE]ar_english,_proper_mark[RSHIFT]Do[BACKSPACE][BACKSPACE]down_formatting,_and_include_inlt_verified_project_details.[RSHIFT]Do_not_invent_[RSHIFT]screenshots_or_test_results.
+[UP][UP][UP]
+[UP][UP][UP]
+[UP][UP][UP]
+[RSHIFT]Prepare_the_complete_[RSHIFT]Tyre[RSHIFT]Track_project._[RSHIFT]Include_kotlin_source_code.\[BACKSPACE][BACKSPACE],_[RSHIFT]Gradle_configuration,_[RSHIFT]Supabase_[RSHIFT]SQL_scripts,_
