@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.tyretrack.app.services.DashboardData
 import com.tyretrack.app.services.DashboardService
+import com.tyretrack.app.utils.ErrorHandler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,7 +38,7 @@ class DashboardViewModel(
                 _state.update {
                     it.copy(
                         isLoading = false,
-                        error = exception.message ?: "Could not load dashboard data."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }

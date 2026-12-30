@@ -15,6 +15,7 @@ import com.tyretrack.app.services.TyreInput
 import com.tyretrack.app.services.TyreService
 import com.tyretrack.app.services.VehicleInput
 import com.tyretrack.app.services.VehicleService
+import com.tyretrack.app.utils.ErrorHandler
 
 sealed interface RepoResult<out T> {
     data class Success<T>(val data: T) : RepoResult<T>
@@ -31,7 +32,7 @@ class SupabaseRepository(
     private suspend fun <T> safeCall(block: suspend () -> T): RepoResult<T> = try {
         RepoResult.Success(block())
     } catch (exception: Exception) {
-        RepoResult.Error(exception.message ?: "Database operation failed.", exception)
+        RepoResult.Error(ErrorHandler.toUserMessage(exception), exception)
     }
 
     // Vehicles CRUD

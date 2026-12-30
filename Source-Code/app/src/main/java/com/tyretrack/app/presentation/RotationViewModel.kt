@@ -12,6 +12,7 @@ import com.tyretrack.app.services.TyreService
 import com.tyretrack.app.services.VehicleInput
 import com.tyretrack.app.services.VehicleService
 import com.tyretrack.app.utils.CalculatedRotationReminder
+import com.tyretrack.app.utils.ErrorHandler
 import com.tyretrack.app.utils.RotationReminderCalculator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -62,7 +63,7 @@ class RotationViewModel(
                 _state.update {
                     it.copy(
                         isLoading = false,
-                        error = exception.message ?: "Could not load rotation records."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }
@@ -136,7 +137,7 @@ class RotationViewModel(
                 _state.update {
                     it.copy(
                         isSaving = false,
-                        error = exception.message ?: "Could not save rotation record."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }
@@ -161,7 +162,7 @@ class RotationViewModel(
                 _state.update {
                     it.copy(
                         isSaving = false,
-                        error = exception.message ?: "Could not delete rotation record."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }
@@ -226,7 +227,7 @@ class RotationViewModel(
                 _state.update {
                     it.copy(
                         isSaving = false,
-                        error = exception.message ?: "Could not update reminder schedule."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }

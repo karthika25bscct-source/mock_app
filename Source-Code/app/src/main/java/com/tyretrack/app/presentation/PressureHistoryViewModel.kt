@@ -9,6 +9,7 @@ import com.tyretrack.app.services.SupabaseTyre
 import com.tyretrack.app.services.SupabaseVehicle
 import com.tyretrack.app.services.TyreService
 import com.tyretrack.app.services.VehicleService
+import com.tyretrack.app.utils.ErrorHandler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -81,7 +82,7 @@ class PressureHistoryViewModel(
                 _state.update {
                     it.copy(
                         isLoading = false,
-                        error = exception.message ?: "Could not load pressure history."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }

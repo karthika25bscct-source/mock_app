@@ -8,6 +8,7 @@ import com.tyretrack.app.services.SupabaseVehicle
 import com.tyretrack.app.services.TyreInput
 import com.tyretrack.app.services.TyreService
 import com.tyretrack.app.services.VehicleService
+import com.tyretrack.app.utils.ErrorHandler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,7 +56,7 @@ class TyresViewModel(
                 _state.update {
                     it.copy(
                         isLoading = false,
-                        error = exception.message ?: "Could not load tyres."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }
@@ -82,7 +83,7 @@ class TyresViewModel(
                 _state.update {
                     it.copy(
                         isSaving = false,
-                        error = exception.message ?: "Could not add tyre record."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }
@@ -105,7 +106,7 @@ class TyresViewModel(
                 _state.update {
                     it.copy(
                         isSaving = false,
-                        error = exception.message ?: "Could not update tyre record."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }
@@ -128,7 +129,7 @@ class TyresViewModel(
                 _state.update {
                     it.copy(
                         isSaving = false,
-                        error = exception.message ?: "Could not delete tyre record."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }

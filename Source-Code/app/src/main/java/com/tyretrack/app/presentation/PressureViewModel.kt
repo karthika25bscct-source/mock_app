@@ -10,6 +10,7 @@ import com.tyretrack.app.services.SupabaseTyre
 import com.tyretrack.app.services.SupabaseVehicle
 import com.tyretrack.app.services.TyreService
 import com.tyretrack.app.services.VehicleService
+import com.tyretrack.app.utils.ErrorHandler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,7 +66,7 @@ class PressureViewModel(
                 _state.update {
                     it.copy(
                         isLoading = false,
-                        error = exception.message ?: "Could not load pressure data."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }
@@ -171,7 +172,7 @@ class PressureViewModel(
                 _state.update {
                     it.copy(
                         isSaving = false,
-                        error = exception.message ?: "Could not save pressure readings."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }

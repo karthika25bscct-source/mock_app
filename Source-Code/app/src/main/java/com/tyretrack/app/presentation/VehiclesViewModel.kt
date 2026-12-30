@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.tyretrack.app.services.SupabaseVehicle
 import com.tyretrack.app.services.VehicleInput
 import com.tyretrack.app.services.VehicleService
+import com.tyretrack.app.utils.ErrorHandler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,7 +40,7 @@ class VehiclesViewModel(
                 _state.update {
                     it.copy(
                         isLoading = false,
-                        error = exception.message ?: "Could not load vehicles."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }
@@ -62,7 +63,7 @@ class VehiclesViewModel(
                 _state.update {
                     it.copy(
                         isSaving = false,
-                        error = exception.message ?: "Could not add vehicle."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }
@@ -85,7 +86,7 @@ class VehiclesViewModel(
                 _state.update {
                     it.copy(
                         isSaving = false,
-                        error = exception.message ?: "Could not update vehicle."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }
@@ -108,7 +109,7 @@ class VehiclesViewModel(
                 _state.update {
                     it.copy(
                         isSaving = false,
-                        error = exception.message ?: "Could not delete vehicle."
+                        error = ErrorHandler.toUserMessage(exception)
                     )
                 }
             }
