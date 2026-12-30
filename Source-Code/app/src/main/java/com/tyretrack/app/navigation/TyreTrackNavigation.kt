@@ -90,19 +90,10 @@ fun TyreTrackNavigation(
     profileStore: ProfileStore,
     onLoggedOut: () -> Unit
 ) {
-    val vm: MainViewModel = viewModel(factory = MainViewModelFactory(repository))
-    val state by vm.state.collectAsState()
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val selected = AppDestination.entries.firstOrNull { it.route == backStack?.destination?.route }
         ?: AppDestination.Dashboard
-    var showVehicleDialog by remember { mutableStateOf(false) }
-    var showMaintenanceDialog by remember { mutableStateOf(false) }
-    val snackbar = remember { SnackbarHostState() }
-
-    LaunchedEffect(state.error) {
-        state.error?.let { snackbar.showSnackbar(it); vm.clearError() }
-    }
 
     fun navigate(destination: AppDestination) {
         navController.navigate(destination.route) {
@@ -118,16 +109,7 @@ fun TyreTrackNavigation(
             if (wide) AppNavigationRail(selected, ::navigate)
             Scaffold(
                 modifier = Modifier.weight(1f),
-                bottomBar = { if (!wide) AppNavigationBar(selected, ::navigate) },
-                floatingActionButton = {
-                    if (selected == AppDestination.Vehicles || selected == AppDestination.Maintenance) {
-                        FloatingActionButton(onClick = {
-                            if (selected == AppDestination.Vehicles) showVehicleDialog = true
-                            else showMaintenanceDialog = true
-                        }) { Icon(Icons.Default.Add, contentDescription = "Add") }
-                    }
-                },
-                snackbarHost = { SnackbarHost(snackbar) }
+                bottomBar = { if (!wide) AppNavigationBar(selected, ::navigate) }
             ) { padding ->
                 androidx.compose.foundation.layout.Box(
                     Modifier.fillMaxSize().padding(padding),
@@ -162,13 +144,6 @@ fun TyreTrackNavigation(
                 }
             }
         }
-    }
-
-    if (showVehicleDialog) AddVehicleDialog({ showVehicleDialog = false }) { name, reg, make, model ->
-        vm.addVehicle(name, reg, make, model); showVehicleDialog = false
-    }
-    if (showMaintenanceDialog) AddMaintenanceDialog(state.vehicles, { showMaintenanceDialog = false }) { id, type, date, notes ->
-        vm.addMaintenance(id, type, date, notes); showMaintenanceDialog = false
     }
 }
 
