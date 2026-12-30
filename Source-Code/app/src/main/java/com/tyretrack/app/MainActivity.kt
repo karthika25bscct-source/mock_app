@@ -12,6 +12,7 @@ import com.tyretrack.app.presentation.theme.TyreTrackTheme
 import com.tyretrack.app.navigation.AppRoot
 import com.tyretrack.app.services.ProfileStore
 import com.tyretrack.app.services.SupabaseAuthService
+import com.tyretrack.app.services.SupabaseDashboardService
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,7 +27,8 @@ class MainActivity : ComponentActivity() {
                         repository,
                         supabaseService.isConfigured,
                         SupabaseAuthService(supabaseService.client),
-                        ProfileStore(applicationContext)
+                        ProfileStore(applicationContext),
+                        SupabaseDashboardService(supabaseService.client)
                     )
                 }
             }

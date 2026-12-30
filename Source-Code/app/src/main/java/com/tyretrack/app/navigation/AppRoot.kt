@@ -18,6 +18,7 @@ import com.tyretrack.app.presentation.screens.RegistrationScreen
 import com.tyretrack.app.presentation.screens.SplashScreen
 import com.tyretrack.app.repositories.TyreTrackRepository
 import com.tyretrack.app.services.AuthService
+import com.tyretrack.app.services.DashboardService
 import com.tyretrack.app.services.ProfileStore
 
 private const val ONBOARDING_COMPLETE = "onboarding_complete"
@@ -28,7 +29,8 @@ fun AppRoot(
     repository: TyreTrackRepository,
     supabaseConfigured: Boolean,
     authService: AuthService,
-    profileStore: ProfileStore
+    profileStore: ProfileStore,
+    dashboardService: DashboardService
 ) {
     val context = LocalContext.current
     val preferences = remember { context.getSharedPreferences("tyretrack", Context.MODE_PRIVATE) }
@@ -79,7 +81,7 @@ fun AppRoot(
                 },
                 onBackToRegistration = { stage = AppStage.Registration }
             )
-            AppStage.Main -> TyreTrackNavigation(repository, supabaseConfigured)
+            AppStage.Main -> TyreTrackNavigation(repository, supabaseConfigured, dashboardService)
         }
     }
 }
