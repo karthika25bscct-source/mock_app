@@ -26,3 +26,5 @@
 [UP][UP][UP]
 .[RSHIFT]Implement_tyre_pressure_moitoring_using_user-[RSHIFT]C[BACKSPACE]configured_recommended_pressure_values._[RSHIFT]Compare_recorded_pressure_with_recommended_values_and_display_low,_nrmal[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]ormal_ori_high_status,[BACKSPACE].[RSHIFT]Never_assume_a_universal_recommended_pressure_for_every_vehicle.[UP][UP][UP]
 [UP][UP][UP]
+[UP][UP][UP]
+[RSHIFT]Implement_tyre_rotation_record_management._[RSHIFT]Allow_users_to_record_re[BACKSPACE]otation_date,_mileage,_rotaion_pattern,y[BACKSPACE]tyre_positions_and_maintenance_nn[BACKSPACE]p[BACKSPACE]otes._save_all_records_in_supabase.[LEFT]t[UP][UP][UP]

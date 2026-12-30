@@ -56,6 +56,7 @@ import com.tyretrack.app.presentation.screens.VehiclesScreen
 import com.tyretrack.app.repositories.TyreTrackRepository
 import com.tyretrack.app.services.DashboardService
 import com.tyretrack.app.services.PressureService
+import com.tyretrack.app.services.RotationService
 import com.tyretrack.app.services.TyreService
 import com.tyretrack.app.services.VehicleService
 
@@ -76,7 +77,8 @@ fun TyreTrackNavigation(
     dashboardService: DashboardService,
     vehicleService: VehicleService,
     tyreService: TyreService,
-    pressureService: PressureService
+    pressureService: PressureService,
+    rotationService: RotationService
 ) {
     val vm: MainViewModel = viewModel(factory = MainViewModelFactory(repository))
     val state by vm.state.collectAsState()
@@ -138,7 +140,7 @@ fun TyreTrackNavigation(
                             PressureHistoryScreen(pressureService, vehicleService, tyreService)
                         }
                         composable(AppDestination.Maintenance.route) {
-                            MaintenanceScreen(state.maintenance, state.vehicles)
+                            MaintenanceScreen(rotationService, vehicleService, tyreService)
                         }
                         composable(AppDestination.Settings.route) {
                             SettingsScreen(supabaseConfigured)
