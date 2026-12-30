@@ -13,15 +13,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.tyretrack.app.presentation.screens.OnboardingScreen
+import com.tyretrack.app.presentation.screens.RegistrationScreen
 import com.tyretrack.app.presentation.screens.SplashScreen
 import com.tyretrack.app.repositories.TyreTrackRepository
+import com.tyretrack.app.services.AuthService
+import com.tyretrack.app.services.ProfileStore
 
 private const val ONBOARDING_COMPLETE = "onboarding_complete"
+private const val REGISTRATION_COMPLETE = "registration_complete"
 
 @Composable
 fun AppRoot(
     repository: TyreTrackRepository,
-    supabaseConfigured: Boolean
+    supabaseConfigured: Boolean,
+    authService: AuthService,
+    profileStore: ProfileStore
 ) {
     val context = LocalContext.current
     val preferences = remember { context.getSharedPreferences("tyretrack", Context.MODE_PRIVATE) }
@@ -36,16 +42,30 @@ fun AppRoot(
     ) { current ->
         when (current) {
             AppStage.Splash -> SplashScreen {
-                stage = if (preferences.getBoolean(ONBOARDING_COMPLETE, false)) {
-                    AppStage.Main
-                } else {
+                stage = if (!preferences.getBoolean(ONBOARDING_COMPLETE, false)) {
                     AppStage.Onboarding
+                } else if (!preferences.getBoolean(REGISTRATION_COMPLETE, false)) {
+                    AppStage.Registration
+                } else {
+                    AppStage.Main
                 }
             }
             AppStage.Onboarding -> OnboardingScreen {
                 preferences.edit().putBoolean(ONBOARDING_COMPLETE, true).apply()
-                stage = AppStage.Main
+                stage = AppStage.Registration
             }
+            AppStage.Registration -> RegistrationScreen(
+                authService = authService,
+                profileStore = profileStore,
+                onComplete = {
+                    preferences.edit().putBoolean(REGISTRATION_COMPLETE, true).apply()
+                    stage = AppStage.Main
+                },
+                onContinueLocal = {
+                    preferences.edit().putBoolean(REGISTRATION_COMPLETE, true).apply()
+                    stage = AppStage.Main
+                }
+            )
             AppStage.Main -> TyreTrackNavigation(repository, supabaseConfigured)
         }
     }
@@ -54,5 +74,6 @@ fun AppRoot(
 private enum class AppStage {
     Splash,
     Onboarding,
+    Registration,
     Main
 }

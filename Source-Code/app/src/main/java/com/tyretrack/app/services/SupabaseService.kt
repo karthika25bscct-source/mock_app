@@ -3,6 +3,7 @@ package com.tyretrack.app.services
 import com.tyretrack.app.BuildConfig
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.postgrest.Postgrest
 
 class SupabaseService(
@@ -16,6 +17,7 @@ class SupabaseService(
             supabaseUrl = url.trim(),
             supabaseKey = publishableKey.trim()
         ) {
+            install(Auth)
             install(Postgrest)
         }
     } else {
