@@ -241,15 +241,15 @@ private fun StatusMetric(label: String, count: Int, isWarning: Boolean = false) 
 
 @Composable
 private fun AlertCard(alert: DashboardAlert) {
-    val containerColor = if (alert.severity == AlertSeverity.HIGH) {
-        MaterialTheme.colorScheme.errorContainer
-    } else {
-        MaterialTheme.colorScheme.secondaryContainer
+    val containerColor = when (alert.severity) {
+        AlertSeverity.HIGH -> MaterialTheme.colorScheme.errorContainer
+        AlertSeverity.MEDIUM -> MaterialTheme.colorScheme.secondaryContainer
+        AlertSeverity.LOW -> MaterialTheme.colorScheme.surfaceVariant
     }
-    val contentColor = if (alert.severity == AlertSeverity.HIGH) {
-        MaterialTheme.colorScheme.onErrorContainer
-    } else {
-        MaterialTheme.colorScheme.onSecondaryContainer
+    val contentColor = when (alert.severity) {
+        AlertSeverity.HIGH -> MaterialTheme.colorScheme.onErrorContainer
+        AlertSeverity.MEDIUM -> MaterialTheme.colorScheme.onSecondaryContainer
+        AlertSeverity.LOW -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     Card(
@@ -267,7 +267,7 @@ private fun AlertCard(alert: DashboardAlert) {
                 tint = contentColor,
                 modifier = Modifier.size(20.dp)
             )
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     alert.title,
                     style = MaterialTheme.typography.titleSmall,
@@ -276,6 +276,11 @@ private fun AlertCard(alert: DashboardAlert) {
                 Text(
                     alert.subtitle,
                     style = MaterialTheme.typography.bodySmall,
+                    color = contentColor
+                )
+                Text(
+                    "Priority: ${alert.severity.label} • Status: ${alert.maintenanceStatus}",
+                    style = MaterialTheme.typography.labelSmall,
                     color = contentColor
                 )
             }

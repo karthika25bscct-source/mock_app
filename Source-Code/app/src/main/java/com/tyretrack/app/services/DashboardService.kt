@@ -24,7 +24,9 @@ data class RemoteTyre(
     val position: String,
     val brand: String? = null,
     @SerialName("install_date") val installDate: String? = null,
-    val status: String = "active"
+    val status: String = "active",
+    @SerialName("replacement_date") val replacementDate: String? = null,
+    @SerialName("replacement_info") val replacementInfo: String? = null
 )
 
 @Serializable
@@ -73,16 +75,18 @@ data class UpcomingRotationItem(
     val notes: String?
 )
 
-enum class AlertSeverity {
-    HIGH,
-    MEDIUM
+enum class AlertSeverity(val label: String) {
+    HIGH("High"),
+    MEDIUM("Medium"),
+    LOW("Low")
 }
 
 data class DashboardAlert(
     val id: String,
     val title: String,
     val subtitle: String,
-    val severity: AlertSeverity
+    val severity: AlertSeverity,
+    val maintenanceStatus: String
 )
 
 data class DashboardData(
@@ -171,37 +175,90 @@ class SupabaseDashboardService(
             }
 
         val alerts = buildList {
-            overdueReminders.take(3).forEach { reminder ->
+            // 1. Overdue pressure checks & maintenance reminders
+            overdueReminders.forEach { reminder ->
                 val vehicleName = vehicleById[reminder.vehicleId]?.name ?: "Vehicle"
-                val typeLabel = reminder.reminderType.replace('_', ' ')
-                    .replaceFirstChar { it.uppercase() }
+                val typeLabel = when (reminder.reminderType) {
+                    "pressure_check" -> "Overdue Pressure Check"
+                    "rotation" -> "Overdue Tyre Rotation"
+                    "tyre_replacement" -> "Overdue Tyre Replacement"
+                    else -> "Overdue: ${reminder.reminderType.replace('_', ' ')}"
+                }
                 add(
                     DashboardAlert(
                         id = "overdue-${reminder.id}",
-                        title = "Overdue: $typeLabel",
+                        title = typeLabel,
                         subtitle = "$vehicleName • Due ${reminder.dueAt.take(10)}",
-                        severity = AlertSeverity.HIGH
+                        severity = AlertSeverity.HIGH,
+                        maintenanceStatus = "Overdue"
                     )
                 )
             }
 
+            // 2. Upcoming tyre rotations & tyre replacement reminders
+            reminders
+                .filter {
+                    (it.reminderType == "rotation" || it.reminderType == "tyre_replacement") &&
+                        (it.status == "pending" || it.status == "snoozed") &&
+                        overdueReminders.none { ov -> ov.id == it.id }
+                }
+                .take(4)
+                .forEach { reminder ->
+                    val vehicleName = vehicleById[reminder.vehicleId]?.name ?: "Vehicle"
+                    val title = if (reminder.reminderType == "rotation") {
+                        "Upcoming Tyre Rotation"
+                    } else {
+                        "Upcoming Tyre Replacement"
+                    }
+                    add(
+                        DashboardAlert(
+                            id = "upcoming-${reminder.id}",
+                            title = title,
+                            subtitle = "$vehicleName • Due ${reminder.dueAt.take(10)}",
+                            severity = AlertSeverity.MEDIUM,
+                            maintenanceStatus = if (reminder.status == "snoozed") "Snoozed" else "Upcoming"
+                        )
+                    )
+                }
+
+            // 3. Tyre replacement records from tyres table
+            val todayStr = java.time.LocalDate.now().toString()
+            tyres.filter { it.status != "removed" && (!it.replacementDate.isNullOrBlank() || !it.replacementInfo.isNullOrBlank()) }
+                .take(4)
+                .forEach { tyre ->
+                    val vehicleName = vehicleById[tyre.vehicleId]?.name ?: "Vehicle"
+                    val isOverdueReplace = tyre.replacementDate?.let { it < todayStr } == true
+                    val detail = tyre.replacementDate?.let { "Target $it" } ?: tyre.replacementInfo.orEmpty()
+                    add(
+                        DashboardAlert(
+                            id = "replace-${tyre.id}",
+                            title = "Tyre Replacement: ${tyre.position}",
+                            subtitle = "$vehicleName • $detail",
+                            severity = if (isOverdueReplace) AlertSeverity.HIGH else AlertSeverity.LOW,
+                            maintenanceStatus = if (isOverdueReplace) "Overdue" else "Scheduled"
+                        )
+                    )
+                }
+
+            // 4. Abnormal pressure readings
             pressureLogs.forEach { log ->
                 val isAbnormal = (log.unit == "PSI" && (log.pressure < 28.0 || log.pressure > 45.0)) ||
                     (log.unit == "BAR" && (log.pressure < 1.9 || log.pressure > 3.1))
-                if (isAbnormal && size < 6) {
+                if (isAbnormal) {
                     val vehicleName = vehicleById[log.vehicleId]?.name ?: "Vehicle"
                     val position = tyreById[log.tyreId]?.position ?: "Tyre"
                     add(
                         DashboardAlert(
                             id = "pressure-${log.id}",
-                            title = "Pressure alert: ${log.pressure} ${log.unit}",
+                            title = "Pressure Alert: ${log.pressure} ${log.unit}",
                             subtitle = "$vehicleName ($position) • ${log.loggedAt.take(10)}",
-                            severity = AlertSeverity.MEDIUM
+                            severity = AlertSeverity.MEDIUM,
+                            maintenanceStatus = "Attention"
                         )
                     )
                 }
             }
-        }
+        }.sortedBy { it.severity.ordinal }
 
         return DashboardData(
             totalVehicles = vehicles.size,
