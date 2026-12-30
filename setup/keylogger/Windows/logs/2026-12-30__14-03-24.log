@@ -55,3 +55,9 @@ secure_authentication_[BACKSPACE],_session_persistence,_logout_ad_protected_napp
 [UP][UP][UP]
 [UP][UP][UP]
 [RSHIFT]Connect_every_[RSHIFT]Jetpack_compose_screen_tot[BACKSPACE]_the_[RSHIFT]Supabase_backend_through_repositories_and_[RSHIFT]View[RSHIFT]Models._[RSHIFT]Remove_remporary_mock_data._[RSHIFT]Ensure_user_actions_are_saved_and_retrieved_from_the_acual_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]tual_databse.[BACKSPACE][BACKSPACE][BACKSPACE]ase.[BACKSPACE]t[UP][UP][UP]
+[UP][UP][UP]
+[UP][UP][UP]
+[RSHIFT]Implement_from_validation_for_registration,login,vehicle_details,_tyre_information,_pressure_readigs[BACKSPACE][BACKSPACE]ngs,_mileage_and_maintenance_dates._[RSHIFT]Add_databse_constraints_where_m[BACKSPACE]necessary,[BACKSPACE]._[RSHIFT]Display_clear_validation_message.[UP][UP][UP]
+[DOWN][DOWN][UP][UP][UP]
+[UP][UP][UP]
+[RSHIFT]Test_complete_v[BACKSPACE]navigation_between_splash
