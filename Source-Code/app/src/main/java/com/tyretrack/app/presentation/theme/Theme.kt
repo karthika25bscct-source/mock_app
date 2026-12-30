@@ -1,4 +1,4 @@
-package com.tyretrack.app.ui.theme
+package com.tyretrack.app.presentation.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

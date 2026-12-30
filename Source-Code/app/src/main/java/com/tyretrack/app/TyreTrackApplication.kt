@@ -2,7 +2,8 @@ package com.tyretrack.app
 
 import android.app.Application
 import com.tyretrack.app.data.TyreTrackDatabase
-import com.tyretrack.app.data.TyreTrackRepository
+import com.tyretrack.app.repositories.RoomTyreTrackRepository
+import com.tyretrack.app.repositories.TyreTrackRepository
 
 class TyreTrackApplication : Application() {
     lateinit var repository: TyreTrackRepository
@@ -10,6 +11,6 @@ class TyreTrackApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        repository = TyreTrackRepository(TyreTrackDatabase.create(this))
+        repository = RoomTyreTrackRepository(TyreTrackDatabase.create(this))
     }
 }

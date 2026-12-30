@@ -3,6 +3,9 @@ package com.tyretrack.app.data
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import com.tyretrack.app.models.Maintenance
+import com.tyretrack.app.models.Tyre
+import com.tyretrack.app.models.Vehicle
 import kotlinx.coroutines.flow.Flow
 
 @Dao
