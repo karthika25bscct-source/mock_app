@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.tyretrack.app.components.EmptyState
 import com.tyretrack.app.components.ListRow
 import com.tyretrack.app.components.ScreenTitle
+import com.tyretrack.app.components.StatCard
 import com.tyretrack.app.models.Maintenance
 import com.tyretrack.app.models.Tyre
 import com.tyretrack.app.models.Vehicle
@@ -27,13 +28,19 @@ fun DashboardScreen(vehicles: List<Vehicle>, tyres: List<Tyre>, maintenance: Lis
         item { ScreenTitle("TyreTrack") }
         item {
             BoxWithConstraints {
-                val stats = @Composable {
-                    Stat("Vehicles", vehicles.size)
-                    Stat("Tyres", tyres.size)
-                    Stat("Records", maintenance.size)
+                if (maxWidth < 360.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Stat("Vehicles", vehicles.size, Modifier)
+                        Stat("Tyres", tyres.size, Modifier)
+                        Stat("Records", maintenance.size, Modifier)
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Stat("Vehicles", vehicles.size, Modifier.weight(1f))
+                        Stat("Tyres", tyres.size, Modifier.weight(1f))
+                        Stat("Records", maintenance.size, Modifier.weight(1f))
+                    }
                 }
-                if (maxWidth < 360.dp) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { stats() }
-                else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { stats() }
             }
         }
         item { Spacer(Modifier.height(24.dp)); Text("Maintenance overview", style = MaterialTheme.typography.titleLarge); Spacer(Modifier.height(8.dp)) }
@@ -42,6 +49,6 @@ fun DashboardScreen(vehicles: List<Vehicle>, tyres: List<Tyre>, maintenance: Lis
     }
 }
 
-@Composable private fun Stat(label: String, value: Int) {
-    Column { Text(value.toString(), style = MaterialTheme.typography.headlineMedium); Text(label) }
+@Composable private fun Stat(label: String, value: Int, modifier: Modifier) {
+    StatCard(label, value, modifier)
 }

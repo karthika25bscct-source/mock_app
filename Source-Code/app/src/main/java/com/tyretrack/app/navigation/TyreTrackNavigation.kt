@@ -3,7 +3,9 @@ package com.tyretrack.app.navigation
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Build
@@ -27,12 +29,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import com.tyretrack.app.components.AddMaintenanceDialog
 import com.tyretrack.app.components.AddVehicleDialog
 import com.tyretrack.app.presentation.MainViewModel
@@ -44,20 +51,22 @@ import com.tyretrack.app.presentation.screens.TyresScreen
 import com.tyretrack.app.presentation.screens.VehiclesScreen
 import com.tyretrack.app.repositories.TyreTrackRepository
 
-enum class AppDestination(val label: String, val icon: ImageVector) {
-    Dashboard("Dashboard", Icons.Default.Home),
-    Vehicles("Vehicles", Icons.Default.DirectionsCar),
-    Tyres("Tyres", Icons.Default.TireRepair),
-    Maintenance("Maintenance", Icons.Default.Build),
-    Settings("Settings", Icons.Default.Settings)
+enum class AppDestination(val route: String, val label: String, val icon: ImageVector) {
+    Dashboard("dashboard", "Dashboard", Icons.Default.Home),
+    Vehicles("vehicles", "Vehicles", Icons.Default.DirectionsCar),
+    Tyres("tyres", "Tyres", Icons.Default.TireRepair),
+    Maintenance("maintenance", "Maintenance", Icons.Default.Build),
+    Settings("settings", "Settings", Icons.Default.Settings)
 }
 
 @Composable
 fun TyreTrackNavigation(repository: TyreTrackRepository) {
     val vm: MainViewModel = viewModel(factory = MainViewModelFactory(repository))
     val state by vm.state.collectAsState()
-    var destination by rememberSaveable { mutableStateOf(AppDestination.Dashboard.name) }
-    val selected = AppDestination.valueOf(destination)
+    val navController = rememberNavController()
+    val backStack by navController.currentBackStackEntryAsState()
+    val selected = AppDestination.entries.firstOrNull { it.route == backStack?.destination?.route }
+        ?: AppDestination.Dashboard
     var showVehicleDialog by remember { mutableStateOf(false) }
     var showMaintenanceDialog by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
@@ -66,29 +75,49 @@ fun TyreTrackNavigation(repository: TyreTrackRepository) {
         state.error?.let { snackbar.showSnackbar(it); vm.clearError() }
     }
 
+    fun navigate(destination: AppDestination) {
+        navController.navigate(destination.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     BoxWithConstraints {
         val wide = maxWidth >= 600.dp
         Row(Modifier.fillMaxSize()) {
-            if (wide) NavigationRail(selected) { destination = it.name }
+            if (wide) AppNavigationRail(selected, ::navigate)
             Scaffold(
                 modifier = Modifier.weight(1f),
-                bottomBar = { if (!wide) NavigationBar(selected) { destination = it.name } },
+                bottomBar = { if (!wide) AppNavigationBar(selected, ::navigate) },
                 floatingActionButton = {
                     if (selected == AppDestination.Vehicles || selected == AppDestination.Maintenance) {
                         FloatingActionButton(onClick = {
-                            if (selected == AppDestination.Vehicles) showVehicleDialog = true else showMaintenanceDialog = true
+                            if (selected == AppDestination.Vehicles) showVehicleDialog = true
+                            else showMaintenanceDialog = true
                         }) { Icon(Icons.Default.Add, contentDescription = "Add") }
                     }
                 },
                 snackbarHost = { SnackbarHost(snackbar) }
             ) { padding ->
-                androidx.compose.foundation.layout.Column(Modifier.padding(padding).padding(16.dp)) {
-                    when (selected) {
-                        AppDestination.Dashboard -> DashboardScreen(state.vehicles, state.tyres, state.maintenance)
-                        AppDestination.Vehicles -> VehiclesScreen(state.vehicles)
-                        AppDestination.Tyres -> TyresScreen(state.tyres, state.vehicles)
-                        AppDestination.Maintenance -> MaintenanceScreen(state.maintenance, state.vehicles)
-                        AppDestination.Settings -> SettingsScreen()
+                androidx.compose.foundation.layout.Box(
+                    Modifier.fillMaxSize().padding(padding),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    NavHost(
+                        navController = navController,
+                        startDestination = AppDestination.Dashboard.route,
+                        modifier = Modifier.fillMaxWidth().widthIn(max = 1200.dp).padding(16.dp)
+                    ) {
+                        composable(AppDestination.Dashboard.route) {
+                            DashboardScreen(state.vehicles, state.tyres, state.maintenance)
+                        }
+                        composable(AppDestination.Vehicles.route) { VehiclesScreen(state.vehicles) }
+                        composable(AppDestination.Tyres.route) { TyresScreen(state.tyres, state.vehicles) }
+                        composable(AppDestination.Maintenance.route) {
+                            MaintenanceScreen(state.maintenance, state.vehicles)
+                        }
+                        composable(AppDestination.Settings.route) { SettingsScreen() }
                     }
                 }
             }
@@ -103,18 +132,30 @@ fun TyreTrackNavigation(repository: TyreTrackRepository) {
     }
 }
 
-@Composable private fun NavigationBar(selected: AppDestination, onSelected: (AppDestination) -> Unit) {
+@Composable
+private fun AppNavigationBar(selected: AppDestination, onSelected: (AppDestination) -> Unit) {
     NavigationBar {
         AppDestination.entries.forEach {
-            NavigationBarItem(selected == it, { onSelected(it) }, { Icon(it.icon, null) }, label = { Text(it.label) })
+            NavigationBarItem(
+                selected = selected == it,
+                onClick = { onSelected(it) },
+                icon = { Icon(it.icon, contentDescription = it.label) },
+                label = { Text(it.label) }
+            )
         }
     }
 }
 
-@Composable private fun NavigationRail(selected: AppDestination, onSelected: (AppDestination) -> Unit) {
+@Composable
+private fun AppNavigationRail(selected: AppDestination, onSelected: (AppDestination) -> Unit) {
     NavigationRail {
         AppDestination.entries.forEach {
-            NavigationRailItem(selected == it, { onSelected(it) }, { Icon(it.icon, null) }, label = { Text(it.label) })
+            NavigationRailItem(
+                selected = selected == it,
+                onClick = { onSelected(it) },
+                icon = { Icon(it.icon, contentDescription = it.label) },
+                label = { Text(it.label) }
+            )
         }
     }
 }

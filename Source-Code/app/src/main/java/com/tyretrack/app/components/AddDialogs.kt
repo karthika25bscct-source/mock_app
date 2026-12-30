@@ -16,6 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tyretrack.app.models.Vehicle
 import com.tyretrack.app.utils.DateUtils
+import com.tyretrack.app.components.AutoTextField
+import com.tyretrack.app.components.PrimaryButton
+import com.tyretrack.app.components.SecondaryButton
 
 @Composable
 fun AddVehicleDialog(onDismiss: () -> Unit, onSave: (String, String, String, String) -> Unit) {
@@ -28,16 +31,16 @@ fun AddVehicleDialog(onDismiss: () -> Unit, onSave: (String, String, String, Str
         title = { Text("Add vehicle") },
         text = {
             Column {
-                OutlinedTextField(name, { name = it }, label = { Text("Vehicle name") })
-                OutlinedTextField(registration, { registration = it }, label = { Text("Registration") })
-                OutlinedTextField(make, { make = it }, label = { Text("Make") })
-                OutlinedTextField(model, { model = it }, label = { Text("Model") })
+                AutoTextField(name, { name = it }, "Vehicle name")
+                AutoTextField(registration, { registration = it }, "Registration")
+                AutoTextField(make, { make = it }, "Make")
+                AutoTextField(model, { model = it }, "Model")
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(name, registration, make, model) }, enabled = name.isNotBlank()) { Text("Save") }
+            PrimaryButton("Save", { onSave(name, registration, make, model) }, enabled = name.isNotBlank())
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { SecondaryButton("Cancel", onDismiss) }
     )
 }
 
@@ -58,14 +61,14 @@ fun AddMaintenanceDialog(
             Column {
                 VehiclePicker(vehicles, selected) { selected = it }
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(type, { type = it }, label = { Text("Type") })
-                OutlinedTextField(date, { date = it }, label = { Text("Date YYYY-MM-DD") })
-                OutlinedTextField(notes, { notes = it }, label = { Text("Notes") })
+                AutoTextField(type, { type = it }, "Type")
+                AutoTextField(date, { date = it }, "Date YYYY-MM-DD")
+                AutoTextField(notes, { notes = it }, "Notes")
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(selected, type, date, notes) }, enabled = selected > 0 && type.isNotBlank()) { Text("Save") }
+            PrimaryButton("Save", { onSave(selected, type, date, notes) }, enabled = selected > 0 && type.isNotBlank())
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { SecondaryButton("Cancel", onDismiss) }
     )
 }
